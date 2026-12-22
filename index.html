@@ -1,988 +1,1028 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mi Cumpleaños 27 - Tarjeta Interactiva</title>
-  
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STOP Oficina - Juego Interactivo</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- html2canvas para descargar la tarjeta como imagen PNG de alta calidad -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  
-  <!-- Google Fonts para tipografías elegantes, caligráficas y escritas a mano -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Playfair+Display:ital,wght@0,700;0,900;1,600&display=swap" rel="stylesheet">
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tone.js para efectos de sonido sintetizados -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
   <style>
-    :root {
-      --bg-cream: #FAF6F0;
-      --wine-red: #8B1E24;
-      --wine-dark: #5C1115;
-    }
-
     body {
-      background-color: #EFE9E0;
-      font-family: 'Cormorant Garamond', serif;
-      color: #2C1819;
-      margin: 0;
-      padding: 0;
-      overflow-x: hidden;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 50%, #f8fafc 100%);
+      color: #0f172a;
+      min-height: 100vh;
     }
 
-    /* Tipografías temáticas */
-    .font-script {
-      font-family: 'Alex Brush', cursive;
-    }
-    .font-serif-title {
-      font-family: 'Playfair Display', serif;
-    }
-    .font-handwriting {
-      font-family: 'Caveat', cursive;
-    }
-    .font-editorial {
-      font-family: 'Cormorant Garamond', serif;
+    @keyframes pulse-stop {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.55), 0 8px 20px -4px rgba(225, 29, 72, 0.4); }
+      50% { box-shadow: 0 0 0 12px rgba(225, 29, 72, 0), 0 12px 26px -4px rgba(225, 29, 72, 0.55); }
     }
 
-    /* Contenedor de la tarjeta con proporción de hoja vertical (5:7 / Carta) */
-    .card-sheet {
-      background-color: var(--bg-cream);
-      background-image: radial-gradient(rgba(139, 30, 36, 0.03) 1px, transparent 0);
-      background-size: 20px 20px;
-      aspect-ratio: 1 / 1.414;
-      width: 100%;
-      max-width: 680px;
-      position: relative;
-      box-shadow: 0 20px 50px rgba(60, 15, 18, 0.18);
-      margin: 0 auto;
-      overflow: hidden;
-      user-select: none;
+    .btn-stop-active {
+      animation: pulse-stop 1.5s infinite;
     }
 
-    /* Área editable de texto */
-    .card-textarea {
-      background: transparent;
-      border: none;
-      outline: none;
-      resize: none;
-      width: 100%;
-      height: 100%;
-      line-height: 1.45;
-      color: var(--wine-dark);
-    }
-    .card-textarea::placeholder {
-      color: rgba(139, 30, 36, 0.35);
-      font-style: italic;
+    @keyframes pop-in {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
     }
 
-    /* Foto Polaroid arrastrable y redimensionable */
-    .polaroid-wrapper {
-      position: absolute;
-      top: 48%;
-      left: 52%;
-      transform: translate(-50%, -50%) rotate(-3deg);
-      background: #FFFFFF;
-      padding: 10px 10px 28px 10px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18), 0 0 1px rgba(0,0,0,0.2);
-      border-radius: 3px;
-      cursor: grab;
-      z-index: 25;
-      touch-action: none;
-      width: 185px;
-      transition: box-shadow 0.2s;
-    }
-    .polaroid-wrapper:active {
-      cursor: grabbing;
-      box-shadow: 0 15px 35px rgba(139, 30, 36, 0.28);
-    }
-    .polaroid-wrapper img {
-      width: 100%;
-      height: 165px;
-      object-fit: cover;
-      display: block;
-      pointer-events: none;
-      border: 1px solid #f0ece6;
-    }
-    .polaroid-caption {
-      font-family: 'Caveat', cursive;
-      text-align: center;
-      color: var(--wine-red);
-      font-size: 1.05rem;
-      margin-top: 4px;
-      outline: none;
-      background: transparent;
-      width: 100%;
-      border: none;
+    .animate-pop-in {
+      animation: pop-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    /* Cinta adhesiva decorativa sobre la foto */
-    .washi-tape {
-      position: absolute;
-      top: -10px;
-      left: 50%;
-      transform: translateX(-50%) rotate(2deg);
-      width: 65px;
-      height: 18px;
-      background-color: rgba(139, 30, 36, 0.22);
-      backdrop-filter: blur(1px);
-      pointer-events: none;
+    @keyframes letter-bounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.22); }
+      100% { transform: scale(1); }
     }
 
-    /* Controles flotantes de la foto (ocultos al imprimir/exportar) */
-    .photo-controls {
-      position: absolute;
-      top: -34px;
-      right: 0;
-      display: flex;
-      gap: 4px;
-      background: #8B1E24;
-      padding: 3px 6px;
-      border-radius: 999px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    .animate-letter-win {
+      animation: letter-bounce 0.45s ease-out;
     }
 
-    /* Estilos específicos para Impresión */
-    @media print {
-      @page {
-        size: portrait;
-        margin: 0.4cm;
-      }
-      body {
-        background: #FFFFFF !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .print-container {
-        padding: 0 !important;
-        margin: 0 !important;
-        display: flex !important;
-        justify-content: center !important;
-        align-items: center !important;
-        min-height: 98vh !important;
-      }
-      .card-sheet {
-        box-shadow: none !important;
-        max-width: 100% !important;
-        width: 19.5cm !important;
-        height: 27.6cm !important;
-        margin: 0 auto !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      .card-textarea::placeholder,
-      #signatureInput::placeholder {
-        color: transparent !important;
-      }
+    /* Pulso de urgencia para el temporizador en los últimos 15s */
+    @keyframes timer-urgent {
+      0%, 100% { transform: scale(1); color: #dc2626; }
+      50% { transform: scale(1.06); color: #ef4444; }
+    }
+
+    .animate-timer-urgent {
+      animation: timer-urgent 0.7s infinite;
+    }
+
+    /* Scrollbar limpio para la tabla horizontal */
+    .stop-scroll::-webkit-scrollbar {
+      height: 10px;
+      width: 8px;
+    }
+    .stop-scroll::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 9999px;
+    }
+    .stop-scroll::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    .stop-scroll::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    input:disabled {
+      cursor: not-allowed;
+      background-color: #f1f5f9 !important;
+      color: #94a3b8 !important;
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
-  <!-- BARRA DE HERRAMIENTAS SUPERIOR (Oculta al imprimir y al descargar PNG) -->
-  <header class="no-print sticky top-0 z-50 bg-[#FAF6F0]/95 backdrop-blur-md border-b border-[#8B1E24]/20 shadow-sm px-3 py-2.5">
-    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      
-      <!-- Selector de Modos -->
-      <div class="flex items-center gap-1.5 bg-[#EFE7DC] p-1 rounded-full border border-[#8B1E24]/15">
-        <button id="btnModeText" onclick="setMode('text')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-bold transition bg-[#8B1E24] text-white shadow-sm">
-          <span>✍️</span> Escribir
-        </button>
-        <button id="btnModeDraw" onclick="setMode('draw')" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-bold transition text-[#8B1E24] hover:bg-[#8B1E24]/10">
-          <span>🎨</span> Dibujar / Firma
-        </button>
-        <label for="photoUpload" class="cursor-pointer flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-bold transition text-[#8B1E24] hover:bg-[#8B1E24]/10">
-          <span>📸</span> Foto
-          <input type="file" id="photoUpload" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
-        </label>
-      </div>
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-5 space-y-5">
 
-      <!-- Sub-herramientas dinámicas (Texto o Dibujo) -->
-      <div id="textControls" class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-        <select id="fontSelector" onchange="updateTextStyle()" class="bg-white border border-[#8B1E24]/30 rounded-lg px-2.5 py-1.5 text-[#8B1E24] font-semibold focus:outline-none">
-          <option value="font-handwriting">Letra a Mano (Cursiva)</option>
-          <option value="font-editorial">Letra Elegante (Computador)</option>
-        </select>
-        <select id="sizeSelector" onchange="updateTextStyle()" class="bg-white border border-[#8B1E24]/30 rounded-lg px-2 py-1.5 text-[#8B1E24] font-semibold focus:outline-none">
-          <option value="text-xl sm:text-2xl">Tamaño Normal</option>
-          <option value="text-2xl sm:text-3xl" selected>Tamaño Grande</option>
-          <option value="text-lg sm:text-xl">Tamaño Pequeño</option>
-        </select>
-        <button onclick="setTextColor('#5C1115')" title="Color Vino" class="w-6 h-6 rounded-full bg-[#5C1115] border-2 border-white shadow ring-1 ring-[#8B1E24]"></button>
-        <button onclick="setTextColor('#1F2937')" title="Color Negro Tinta" class="w-6 h-6 rounded-full bg-[#1F2937] border-2 border-white shadow"></button>
-      </div>
-
-      <div id="drawControls" class="hidden flex-wrap items-center gap-2 text-xs sm:text-sm">
-        <div class="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-full border border-[#8B1E24]/25">
-          <button onclick="setBrushColor('#8B1E24')" class="w-5 h-5 rounded-full bg-[#8B1E24] ring-2 ring-offset-1 ring-[#8B1E24]" title="Rojo Vino"></button>
-          <button onclick="setBrushColor('#1F2937')" class="w-5 h-5 rounded-full bg-[#1F2937]" title="Negro"></button>
-          <button onclick="setBrushColor('#D97706')" class="w-5 h-5 rounded-full bg-[#D97706]" title="Dorado"></button>
-          <button onclick="setBrushColor('#DB2777')" class="w-5 h-5 rounded-full bg-[#DB2777]" title="Rosa"></button>
+    <!-- Encabezado principal -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-600 to-teal-500 flex items-center justify-center shadow-md shadow-indigo-500/20 text-white font-black text-2xl shrink-0">
+          S!
         </div>
-        <select id="brushSize" class="bg-white border border-[#8B1E24]/30 rounded-lg px-2 py-1 text-[#8B1E24] font-semibold">
-          <option value="2.5">Trazo Fino</option>
-          <option value="4.5" selected>Trazo Medio</option>
-          <option value="8">Trazo Grueso</option>
-        </select>
-        <button onclick="undoDraw()" class="px-2.5 py-1 bg-white border border-[#8B1E24]/30 rounded-lg text-[#8B1E24] font-bold hover:bg-[#8B1E24]/10" title="Deshacer último trazo">
-          ↩️ Deshacer
-        </button>
-        <button onclick="clearCanvas()" class="px-2.5 py-1 bg-white border border-[#8B1E24]/30 rounded-lg text-[#8B1E24] font-bold hover:bg-[#8B1E24]/10" title="Borrar dibujo">
-          🧽 Borrar dibujo
-        </button>
-      </div>
-
-      <!-- Acciones de Exportación / Impresión -->
-      <div class="flex items-center gap-2 ml-auto sm:ml-0">
-        <button onclick="openProofModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-[#FAF6F0] text-[#8B1E24] border border-dashed border-[#8B1E24]/60 hover:bg-[#8B1E24]/10 transition" title="Ver evidencia del chat">
-          <span>📌</span> <span class="hidden md:inline">Prueba de inocencia</span><span class="md:hidden">Prueba</span>
-        </button>
-        <button onclick="confirmReset()" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold text-[#8B1E24] border border-[#8B1E24]/30 hover:bg-[#8B1E24]/10 transition">
-          Reiniciar
-        </button>
-        <button onclick="downloadPNG()" id="btnDownload" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-white text-[#8B1E24] border border-[#8B1E24] hover:bg-[#FAF6F0] shadow-sm transition">
-          <span>📥</span> Guardar Imagen
-        </button>
-        <button onclick="window.print()" class="flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-[#8B1E24] text-white hover:bg-[#6E151A] shadow-md transition">
-          <span>🖨️</span> Imprimir
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- CONTENEDOR PRINCIPAL DE LA TARJETA -->
-  <main class="print-container flex-1 py-6 px-3 sm:px-6 flex flex-col items-center justify-center">
-    
-    <!-- LIENZO DE LA TARJETA (Este div exacto es el que se imprime y descarga) -->
-    <div id="birthdayCard" class="card-sheet rounded-sm">
-      
-      <!-- CAPA 1: MARCO COQUETTE VINTAGE E ILUSTRACIONES SVG -->
-      <svg class="absolute inset-0 w-full h-full pointer-events-none z-10" viewBox="0 0 600 848" preserveAspectRatio="none">
-        <defs>
-          <!-- Gradiente metálico para la bola disco -->
-          <radialGradient id="discoBase" cx="35%" cy="35%" r="65%">
-            <stop offset="0%" stop-color="#FFFFFF"/>
-            <stop offset="35%" stop-color="#D4D4D8"/>
-            <stop offset="75%" stop-color="#71717A"/>
-            <stop offset="100%" stop-color="#27272A"/>
-          </radialGradient>
-          <radialGradient id="cherryGrad" cx="35%" cy="35%" r="65%">
-            <stop offset="0%" stop-color="#C82832"/>
-            <stop offset="65%" stop-color="#8B1E24"/>
-            <stop offset="100%" stop-color="#4A0B0E"/>
-          </radialGradient>
-          <clipPath id="discoClip">
-            <circle cx="508" cy="742" r="76"/>
-          </clipPath>
-        </defs>
-
-        <!-- Borde ondulado doble exterior e interior (Color Rojo Vino #8B1E24) -->
-        <!-- Línea exterior principal -->
-        <path d="M 95,48 
-                 Q 135,34 175,48 T 255,48 
-                 M 345,48 
-                 Q 385,34 425,48 T 505,48 
-                 Q 556,48 556,95 
-                 Q 572,145 556,195 T 556,295 T 556,395 T 556,495 T 556,595 T 556,660
-                 M 425,792 
-                 Q 365,808 305,792 T 195,792 
-                 M 105,792 
-                 Q 44,792 44,735 
-                 Q 28,685 44,635 T 44,535 T 44,435 T 44,335 T 44,235 T 44,135 T 44,95" 
-              fill="none" stroke="#8B1E24" stroke-width="3.2" stroke-linecap="round"/>
-
-        <!-- Línea interior paralela delicada -->
-        <path d="M 100,55 
-                 Q 138,42 176,55 T 252,55 
-                 M 348,55 
-                 Q 386,42 424,55 T 500,55 
-                 Q 548,55 548,98 
-                 Q 563,146 548,194 T 548,290 T 548,386 T 548,482 T 548,578 T 548,655
-                 M 422,784 
-                 Q 364,799 306,784 T 198,784 
-                 M 102,784 
-                 Q 52,784 52,732 
-                 Q 37,684 52,636 T 52,540 T 52,444 T 52,348 T 52,252 T 52,156 T 52,102" 
-              fill="none" stroke="#8B1E24" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>
-
-        <!-- GRAN MOÑO SUPERIOR CENTRAL -->
-        <g transform="translate(300, 48)">
-          <!-- Lazos izquierdos y derechos -->
-          <path d="M -5,0 C -35,-38 -88,-28 -78,5 C -70,28 -25,14 -5,2" fill="none" stroke="#8B1E24" stroke-width="3.2"/>
-          <path d="M -8,0 C -32,-26 -72,-18 -64,3 C -58,18 -24,9 -8,2" fill="none" stroke="#8B1E24" stroke-width="1.4"/>
-          <path d="M 5,0 C 35,-38 88,-28 78,5 C 70,28 25,14 5,2" fill="none" stroke="#8B1E24" stroke-width="3.2"/>
-          <path d="M 8,0 C 32,-26 72,-18 64,3 C 58,18 24,9 8,2" fill="none" stroke="#8B1E24" stroke-width="1.4"/>
-          <!-- Cintas colgantes -->
-          <path d="M -4,5 C -22,35 -48,55 -75,65" fill="none" stroke="#8B1E24" stroke-width="2.8" stroke-linecap="round"/>
-          <path d="M -2,6 C -15,32 -36,50 -58,60" fill="none" stroke="#8B1E24" stroke-width="1.3" stroke-linecap="round"/>
-          <path d="M 4,5 C 22,35 48,55 75,65" fill="none" stroke="#8B1E24" stroke-width="2.8" stroke-linecap="round"/>
-          <path d="M 2,6 C 15,32 36,50 58,60" fill="none" stroke="#8B1E24" stroke-width="1.3" stroke-linecap="round"/>
-          <!-- Nudo central -->
-          <ellipse cx="0" cy="1" rx="9" ry="7" fill="#FAF6F0" stroke="#8B1E24" stroke-width="3"/>
-        </g>
-
-        <!-- COPA DE MARTINI CON CEREZAS (Esquina Superior Izquierda) -->
-        <g transform="translate(52, 72) rotate(-14)">
-          <!-- Copa -->
-          <polygon points="-34,-26 34,-26 0,16" fill="#FAF6F0" stroke="#8B1E24" stroke-width="2.3" stroke-linejoin="round"/>
-          <line x1="-24" y1="-14" x2="24" y2="-14" stroke="#8B1E24" stroke-width="1.3" opacity="0.7"/>
-          <line x1="0" y1="16" x2="0" y2="56" stroke="#8B1E24" stroke-width="2.5"/>
-          <ellipse cx="0" cy="57" rx="20" ry="5" fill="#FAF6F0" stroke="#8B1E24" stroke-width="2.3"/>
-          <!-- Palillo y cerezas en el borde -->
-          <line x1="-18" y1="-38" x2="14" y2="2" stroke="#8B1E24" stroke-width="1.6"/>
-          <circle cx="-14" cy="-24" r="7.5" fill="url(#cherryGrad)"/>
-          <circle cx="-16" cy="-26" r="2" fill="#FFFFFF" opacity="0.65"/>
-          <circle cx="-2" cy="-20" r="7.5" fill="url(#cherryGrad)"/>
-          <circle cx="-4" cy="-22" r="2" fill="#FFFFFF" opacity="0.65"/>
-          <!-- Moñito en la copa -->
-          <path d="M -8,-30 C -22,-42 -28,-26 -10,-26 C -26,-16 -14,-8 -8,-25" fill="none" stroke="#8B1E24" stroke-width="1.5"/>
-        </g>
-
-        <!-- PEQUEÑO CORAZÓN ROJO (Esquina Superior Derecha) -->
-        <g transform="translate(515, 86) rotate(12)">
-          <path d="M 0,6 C -12,-6 -22,4 -10,16 L 0,25 L 10,16 C 22,4 12,-6 0,6 Z" fill="#8B1E24"/>
-        </g>
-
-        <!-- MOÑO LATERAL IZQUIERDO (Altura media-alta) -->
-        <g transform="translate(46, 265) rotate(-6)">
-          <path d="M -3,0 C -22,-22 -48,-12 -40,5 C -34,16 -12,8 -3,2" fill="none" stroke="#8B1E24" stroke-width="2.2"/>
-          <path d="M 3,0 C 22,-22 48,-12 40,5 C 34,16 12,8 3,2" fill="none" stroke="#8B1E24" stroke-width="2.2"/>
-          <path d="M -2,3 C -10,24 -14,42 -12,56" fill="none" stroke="#8B1E24" stroke-width="2" stroke-linecap="round"/>
-          <path d="M 2,3 C 12,24 22,40 26,52" fill="none" stroke="#8B1E24" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="0" cy="1" r="5" fill="#FAF6F0" stroke="#8B1E24" stroke-width="2.2"/>
-        </g>
-
-        <!-- CEREZAS CON MOÑO LATERAL DERECHO (Altura media-alta) -->
-        <g transform="translate(548, 225)">
-          <!-- Tallos -->
-          <path d="M 0,0 C -14,18 -20,34 -18,48" fill="none" stroke="#8B1E24" stroke-width="2.2"/>
-          <path d="M 0,0 C 8,18 12,34 10,48" fill="none" stroke="#8B1E24" stroke-width="2.2"/>
-          <!-- Moño arriba de cerezas -->
-          <path d="M -2,0 C -18,-16 -36,-6 -28,6 C -22,12 -8,6 -2,2" fill="none" stroke="#8B1E24" stroke-width="2"/>
-          <path d="M 2,0 C 18,-16 36,-6 28,6 C 22,12 8,6 2,2" fill="none" stroke="#8B1E24" stroke-width="2"/>
-          <circle cx="0" cy="0" r="4" fill="#FAF6F0" stroke="#8B1E24" stroke-width="2"/>
-          <!-- Dos cerezas -->
-          <circle cx="-18" cy="52" r="13" fill="url(#cherryGrad)"/>
-          <path d="M -23,46 Q -20,43 -17,45" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
-          <circle cx="10" cy="54" r="13" fill="url(#cherryGrad)"/>
-          <path d="M 5,48 Q 8,45 11,47" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
-        </g>
-
-        <!-- CEREZAS PEQUEÑAS LATERAL IZQUIERDO (Altura media-baja) -->
-        <g transform="translate(44, 495) rotate(-10)">
-          <path d="M 0,0 C -10,14 -14,25 -12,34" fill="none" stroke="#8B1E24" stroke-width="1.8"/>
-          <path d="M 0,0 C 6,14 9,25 8,34" fill="none" stroke="#8B1E24" stroke-width="1.8"/>
-          <path d="M -2,0 C -14,-12 -26,-4 -20,5 C -16,9 -6,4 -2,1" fill="none" stroke="#8B1E24" stroke-width="1.6"/>
-          <path d="M 2,0 C 14,-12 26,-4 20,5 C 16,9 6,4 2,1" fill="none" stroke="#8B1E24" stroke-width="1.6"/>
-          <circle cx="-12" cy="36" r="8.5" fill="url(#cherryGrad)"/>
-          <circle cx="-14" cy="34" r="2" fill="#FFFFFF" opacity="0.65"/>
-          <circle cx="8" cy="37" r="8.5" fill="url(#cherryGrad)"/>
-          <circle cx="6" cy="35" r="2" fill="#FFFFFF" opacity="0.65"/>
-        </g>
-
-        <!-- MOÑO LATERAL DERECHO (Altura media-baja) -->
-        <g transform="translate(552, 520) rotate(5)">
-          <path d="M -3,0 C -22,-22 -48,-12 -40,5 C -34,16 -12,8 -3,2" fill="none" stroke="#8B1E24" stroke-width="2.2"/>
-          <path d="M 3,0 C 22,-22 48,-12 40,5 C 34,16 12,8 3,2" fill="none" stroke="#8B1E24" stroke-width="2.2"/>
-          <path d="M -2,3 C -12,24 -18,42 -16,56" fill="none" stroke="#8B1E24" stroke-width="2" stroke-linecap="round"/>
-          <path d="M 2,3 C 10,24 16,40 18,54" fill="none" stroke="#8B1E24" stroke-width="2" stroke-linecap="round"/>
-          <circle cx="0" cy="1" r="5" fill="#FAF6F0" stroke="#8B1E24" stroke-width="2.2"/>
-        </g>
-
-        <!-- MOÑO INFERIOR IZQUIERDO (Debajo de "Con cariño:") -->
-        <g transform="translate(150, 792)">
-          <path d="M -4,0 C -24,-24 -52,-14 -44,4 C -36,16 -14,8 -4,2" fill="none" stroke="#8B1E24" stroke-width="2.4"/>
-          <path d="M 4,0 C 24,-24 52,-14 44,4 C 36,16 14,8 4,2" fill="none" stroke="#8B1E24" stroke-width="2.4"/>
-          <path d="M -3,3 C -14,22 -24,36 -34,44" fill="none" stroke="#8B1E24" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M 3,3 C 14,22 24,36 34,44" fill="none" stroke="#8B1E24" stroke-width="2.2" stroke-linecap="round"/>
-          <ellipse cx="0" cy="1" rx="6" ry="5" fill="#FAF6F0" stroke="#8B1E24" stroke-width="2.4"/>
-        </g>
-
-        <!-- BOLA DE DISCOTECA PLATEADA (Esquina Inferior Derecha) -->
-        <g>
-          <!-- Halo blanco tipo sticker -->
-          <circle cx="508" cy="742" r="82" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.5"/>
-          <g clip-path="url(#discoClip)">
-            <circle cx="508" cy="742" r="76" fill="url(#discoBase)"/>
-            <!-- Cuadrícula de espejos curvos -->
-            <g stroke="#3F3F46" stroke-width="1.1" fill="none" opacity="0.75">
-              <!-- Paralelos -->
-              <ellipse cx="508" cy="682" rx="46" ry="8"/>
-              <ellipse cx="508" cy="698" rx="62" ry="11"/>
-              <ellipse cx="508" cy="716" rx="72" ry="13"/>
-              <ellipse cx="508" cy="735" rx="76" ry="14"/>
-              <ellipse cx="508" cy="754" rx="75" ry="14"/>
-              <ellipse cx="508" cy="773" rx="68" ry="12"/>
-              <ellipse cx="508" cy="791" rx="54" ry="10"/>
-              <ellipse cx="508" cy="806" rx="36" ry="7"/>
-              <!-- Meridianos -->
-              <ellipse cx="508" cy="742" rx="14" ry="76"/>
-              <ellipse cx="508" cy="742" rx="32" ry="76"/>
-              <ellipse cx="508" cy="742" rx="50" ry="76"/>
-              <ellipse cx="508" cy="742" rx="66" ry="76"/>
-              <line x1="508" y1="666" x2="508" y2="818"/>
-            </g>
-            <!-- Destellos de espejos brillantes -->
-            <rect x="478" y="704" width="11" height="9" fill="#FFFFFF" opacity="0.9" rx="1"/>
-            <rect x="492" y="718" width="12" height="10" fill="#FFFFFF" opacity="0.85" rx="1"/>
-            <rect x="466" y="722" width="10" height="10" fill="#F4F4F5" opacity="0.75" rx="1"/>
-            <rect x="518" y="696" width="10" height="8" fill="#FFFFFF" opacity="0.8" rx="1"/>
-            <rect x="484" y="742" width="11" height="10" fill="#FFFFFF" opacity="0.7" rx="1"/>
-            <rect x="532" y="732" width="10" height="10" fill="#E4E4E7" opacity="0.6" rx="1"/>
-            <rect x="505" y="762" width="11" height="9" fill="#FFFFFF" opacity="0.55" rx="1"/>
-          </g>
-          <!-- Destello estelar superior sobre la bola -->
-          <path d="M 482,692 L 484,700 L 492,702 L 484,704 L 482,712 L 480,704 L 472,702 L 480,700 Z" fill="#FFFFFF"/>
-        </g>
-      </svg>
-
-      <!-- CAPA 2: ENCABEZADOS FIJOS DE LA TARJETA -->
-      <div class="relative z-20 pt-[11%] px-[13%] text-center pointer-events-none">
-        <h1 class="font-script text-[#8B1E24] text-4xl sm:text-6xl leading-none tracking-wide drop-shadow-[0_1px_0_rgba(255,255,255,0.8)]">
-          Mi cumpleaños
-        </h1>
-        <div class="font-serif-title font-black text-[#8B1E24] text-6xl sm:text-8xl leading-[0.88] my-1 tracking-tight">
-          27
-        </div>
-        <p class="font-serif-title font-bold text-[#3B0D10] text-sm sm:text-lg max-w-xs mx-auto mt-2 leading-snug">
-          Escribe unas palabras o un consejo para mi:
-        </p>
-      </div>
-
-      <!-- CAPA 3: ÁREA CENTRAL INTERACTIVA (TEXTO + DIBUJO + FOTO) -->
-      <div id="interactiveZone" class="absolute inset-x-[12%] top-[33%] bottom-[16%] z-20">
-        
-        <!-- Campo de texto editable -->
-        <textarea 
-          id="cardMessage" 
-          class="card-textarea font-handwriting text-2xl sm:text-3xl p-2"
-          placeholder="Haz clic aquí para escribir tu mensaje, recuerdo o consejo para la cumpleañera... (o cambia arriba a 'Dibujar / Firma' para hacerlo a mano)"
-        ></textarea>
-
-        <!-- Lienzo transparente para dibujar / escribir a mano alzada -->
-        <canvas 
-          id="drawingCanvas" 
-          class="absolute inset-0 w-full h-full pointer-events-none touch-none"
-        ></canvas>
-
-      </div>
-
-      <!-- CAPA 4: FOTO POLAROID ARRASTRABLE (Oculta hasta que se sube una foto) -->
-      <div id="polaroidContainer" class="polaroid-wrapper hidden" style="width: 185px;">
-        <div class="washi-tape"></div>
-        <!-- Botones de ajuste rápido de la foto (no salen al imprimir) -->
-        <div class="photo-controls no-print">
-          <button onclick="resizePhoto(-20)" class="text-white text-xs px-1.5 font-bold hover:opacity-80" title="Achicar foto">➖</button>
-          <button onclick="resizePhoto(20)" class="text-white text-xs px-1.5 font-bold hover:opacity-80" title="Agrandar foto">➕</button>
-          <button onclick="rotatePhoto()" class="text-white text-xs px-1.5 font-bold hover:opacity-80" title="Rotar ligeramente">🔄</button>
-          <button onclick="removePhoto()" class="text-white text-xs px-1.5 font-bold hover:text-red-200" title="Quitar foto">✕</button>
-        </div>
-        <img id="uploadedPhoto" src="" alt="Recuerdo con la cumpleañera">
-        <input type="text" id="photoCaption" class="polaroid-caption" placeholder="Nuestro recuerdo ♥" maxlength="26">
-      </div>
-
-      <!-- CAPA 5: FIRMA INFERIOR IZQUIERDA ("Con cariño:") -->
-      <div class="absolute bottom-[9.2%] left-[10%] right-[32%] z-30 flex items-baseline gap-2">
-        <span class="font-script text-[#8B1E24] text-2xl sm:text-4xl whitespace-nowrap">
-          Con cariño:
-        </span>
-        <input 
-          type="text" 
-          id="signatureInput" 
-          class="font-handwriting text-[#5C1115] text-xl sm:text-3xl bg-transparent border-b border-dashed border-[#8B1E24]/30 focus:border-[#8B1E24] focus:outline-none w-full px-1"
-          placeholder="Tu nombre aquí..."
-        >
-      </div>
-
-    </div>
-
-    <!-- Nota de ayuda rápida debajo de la tarjeta (Oculta al imprimir) -->
-    <p class="no-print text-center text-xs sm:text-sm text-[#6E3B3E] mt-4 max-w-lg px-4">
-      💡 <strong>Tip:</strong> Puedes combinar todo: escribe tu mensaje, cambia a <strong>"Dibujar / Firma"</strong> para hacer un corazón o firmar a mano, sube una <strong>Foto</strong> y arrástrala donde quieras antes de imprimir o guardar.
-    </p>
-  </main>
-
-  <!-- Notificación Toast elegante (reemplaza alert) -->
-  <div id="toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#8B1E24] text-white px-5 py-2.5 rounded-full shadow-lg text-sm font-semibold opacity-0 pointer-events-none transition-opacity duration-300 z-50">
-    Mensaje
-  </div>
-
-  <!-- Modal de confirmación para reiniciar (reemplaza confirm) -->
-  <div id="resetModal" class="no-print fixed inset-0 bg-black/40 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-    <div class="bg-[#FAF6F0] border-2 border-[#8B1E24] rounded-2xl p-6 max-w-sm w-full text-center shadow-2xl">
-      <h3 class="font-serif-title font-bold text-xl text-[#8B1E24] mb-2">¿Limpiar toda la tarjeta?</h3>
-      <p class="text-sm text-[#4A2022] mb-5">Se borrará el texto, los dibujos y la foto que hayas agregado para empezar desde cero.</p>
-      <div class="flex justify-center gap-3">
-        <button onclick="closeResetModal()" class="px-4 py-2 rounded-full text-sm font-bold border border-[#8B1E24]/30 text-[#8B1E24] hover:bg-[#8B1E24]/10">
-          Cancelar
-        </button>
-        <button onclick="executeReset()" class="px-4 py-2 rounded-full text-sm font-bold bg-[#8B1E24] text-white hover:bg-[#6E151A]">
-          Sí, limpiar
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal "Prueba de Inocencia" (Pantallazo de WhatsApp) -->
-  <div id="proofModal" class="no-print fixed inset-0 bg-black/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4" onclick="if(event.target === this) closeProofModal()">
-    <div class="bg-[#FAF6F0] border-2 border-[#8B1E24] rounded-2xl p-5 sm:p-6 max-w-md w-full text-center shadow-2xl relative max-h-[90vh] flex flex-col">
-      
-      <!-- Botón cerrar -->
-      <button onclick="closeProofModal()" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#8B1E24]/10 text-[#8B1E24] font-bold hover:bg-[#8B1E24] hover:text-white transition flex items-center justify-center">
-        ✕
-      </button>
-
-      <!-- Encabezado del modal -->
-      <div class="mb-3">
-        <span class="inline-block px-3 py-0.5 rounded-full bg-[#8B1E24]/10 text-[#8B1E24] text-xs font-bold tracking-wider uppercase mb-1">
-          📜 Comunicado Oficial
-        </span>
-        <h3 class="font-script text-3xl sm:text-4xl text-[#8B1E24] leading-tight">
-          Prueba de Inocencia
-        </h3>
-        <p class="font-editorial text-sm sm:text-base text-[#4A2022] mt-1 leading-snug">
-          Para que conste en acta ante toda la oficina: este diseño <em>coquette</em> de moñitos y cerezas fue <strong>100% exigencia de la cumpleañera</strong>, no idea mía ✋😂
-        </p>
-      </div>
-
-      <!-- Contenedor del Pantallazo de WhatsApp -->
-      <div class="flex-1 overflow-y-auto my-2 bg-[#EFE7DC] rounded-xl p-2 border border-[#8B1E24]/20 flex flex-col items-center justify-center min-h-[240px]">
-        <!-- Imagen cargada (si existe) -->
-        <img id="proofImagePreview" src="" alt="Pantallazo de WhatsApp de la cumpleañera" class="hidden max-h-[48vh] w-auto rounded-lg shadow-md object-contain mx-auto">
-        
-        <!-- Placeholder estilo chat de WhatsApp si aún no se ha subido la captura -->
-        <div id="proofPlaceholder" class="w-full max-w-xs mx-auto bg-[#E5DDD5] rounded-lg p-3 text-left shadow-inner border border-black/10">
-          <div class="bg-[#075E54] text-white text-xs font-sans px-3 py-2 -mx-3 -mt-3 mb-3 rounded-t-lg flex items-center gap-2">
-            <div class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-[11px]">👑</div>
-            <div>
-              <div class="font-bold">Cumpleañera (Alexa)</div>
-              <div class="text-[10px] text-white/80">en línea</div>
-            </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+              STOP <span class="text-indigo-600">Oficina</span>
+            </h1>
+            <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">
+              <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+              Esperando letra
+            </span>
           </div>
-          <div class="bg-white rounded-lg rounded-tl-none p-2.5 shadow-xs text-xs font-sans text-gray-800 relative mb-2">
-            <p>Oye mira este diseño de Pinterest para que me hagan la tarjeta de mi cumple 23 con moñitos y bola disco 😍🍒🎀</p>
-            <span class="block text-[9px] text-gray-400 text-right mt-1">9:41 a. m.</span>
-          </div>
-          <div class="bg-[#DCF8C6] rounded-lg rounded-tr-none p-2 shadow-xs text-xs font-sans text-gray-800 ml-8">
-            <p>Anotado, así mismo se hace 🫡</p>
-            <span class="block text-[9px] text-gray-500 text-right mt-1">9:42 a. m. ✓✓</span>
-          </div>
-          <p class="text-[11px] text-center text-[#8B1E24] font-editorial italic mt-3">
-            (Sube aquí el pantallazo real desde el botón de abajo)
+          <p class="text-slate-500 text-xs sm:text-sm font-medium">
+            Hoja clásica en una sola fila • Ronda <span id="roundNumber" class="font-bold text-slate-900">1</span> • Usa <kbd class="px-1.5 py-0.5 text-[11px] bg-slate-100 border border-slate-300 rounded font-bold">Enter</kbd> o <kbd class="px-1.5 py-0.5 text-[11px] bg-slate-100 border border-slate-300 rounded font-bold">Tab</kbd> para saltar rápido
           </p>
         </div>
       </div>
 
-      <!-- Controles para adjuntar/cambiar el pantallazo -->
-      <div class="mt-3 pt-2 border-t border-[#8B1E24]/15 flex flex-wrap items-center justify-center gap-2">
-        <label for="proofUploadInput" class="cursor-pointer flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-[#8B1E24] text-white hover:bg-[#6E151A] shadow-sm transition">
-          <span>📎</span> <span id="proofUploadLabel">Adjuntar pantallazo real</span>
-          <input type="file" id="proofUploadInput" accept="image/*" class="hidden" onchange="handleProofUpload(event)">
-        </label>
-        <button id="btnRemoveProof" onclick="removeProofImage()" class="hidden px-3 py-2 rounded-full text-xs font-bold text-[#8B1E24] border border-[#8B1E24]/30 hover:bg-[#8B1E24]/10 transition">
-          Quitar captura
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="toggleSoundBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          <i id="soundIcon" class="ph-fill ph-speaker-high text-indigo-600 text-lg"></i>
+          <span id="soundLabel">Sonido: ON</span>
+        </button>
+        <button id="openSettingsBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          <i class="ph-bold ph-sliders-horizontal text-amber-600 text-lg"></i>
+          Categorías (<span id="catCountBadge">8</span>)
+        </button>
+        <button id="nextRoundBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+          <i class="ph-bold ph-arrows-clockwise text-base"></i>
+          Siguiente Ronda
+        </button>
+      </div>
+    </header>
+
+    <!-- Banner de ¡STOP! -->
+    <div id="stopBanner" class="hidden animate-pop-in bg-gradient-to-r from-rose-600 via-red-600 to-rose-600 border-2 border-rose-300 rounded-2xl p-4 sm:p-5 shadow-lg shadow-rose-600/20 text-white">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-white text-2xl shrink-0">
+            <i class="ph-fill ph-hand-palm"></i>
+          </div>
+          <div>
+            <h2 id="stopBannerTitle" class="text-xl sm:text-2xl font-black tracking-wide uppercase">
+              ¡STOP! ¡Manos arriba!
+            </h2>
+            <p class="text-rose-100 text-xs sm:text-sm font-medium">
+              Todas las casillas quedaron bloqueadas en <span id="stopFinalTime" class="font-bold underline decoration-white/70">00:00</span>. Asigna los puntos (0, 50, 100 o 200) debajo de cada columna.
+            </p>
+          </div>
+        </div>
+        <button id="bannerNextBtn" class="px-4 py-2 rounded-xl bg-white text-rose-700 hover:bg-rose-50 font-extrabold text-xs sm:text-sm shadow transition cursor-pointer shrink-0">
+          Nueva Ronda
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra compacta de Ruleta + Cronómetro + Iniciar + ¡STOP! -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+      <!-- Ruleta de Letra -->
+      <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+        <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-indigo-50 to-teal-50 border-2 border-indigo-200 flex items-center justify-center shrink-0">
+          <div id="letterDisplay" class="text-6xl sm:text-7xl font-black text-indigo-600 leading-none select-none">?</div>
+        </div>
+
+        <div class="flex-1 min-w-0 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Letra de la ronda</span>
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer select-none">
+              <input id="excludeUsedToggle" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-indigo-600 cursor-pointer" />
+              Excluir usadas
+            </label>
+          </div>
+
+          <button id="spinBtn" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black text-sm shadow-sm flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <i class="ph-bold ph-sparkle text-lg"></i>
+            Generar Letra al Azar
+          </button>
+
+          <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+            <span class="truncate">Usadas: <strong id="usedCount" class="text-slate-800">0</strong>/27</span>
+            <button id="clearUsedBtn" class="text-indigo-600 hover:text-indigo-800 font-bold transition cursor-pointer shrink-0">
+              Reiniciar
+            </button>
+          </div>
+          <div id="usedLettersContainer" class="flex flex-wrap gap-1 max-h-10 overflow-y-auto">
+            <span class="text-[11px] text-slate-400 italic">Ninguna aún</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cronómetro + Botones Iniciar y STOP -->
+      <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i class="ph-bold ph-timer text-indigo-600 text-xl shrink-0"></i>
+                <div>
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tiempo restante</p>
+                  <p id="timerDisplay" class="text-2xl font-black text-slate-900 tabular-nums leading-tight">03:00</p>
+                </div>
+              </div>
+              <select id="timeLimitSelect" title="Límite de tiempo" class="text-[11px] font-bold bg-white border border-slate-300 rounded-lg px-1.5 py-1 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+                <option value="60">1 min</option>
+                <option value="120">2 min</option>
+                <option value="180" selected>3 min</option>
+                <option value="300">5 min</option>
+              </select>
+            </div>
+            <!-- Barra de progreso de cuenta regresiva -->
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div id="timerProgressBar" class="h-full bg-emerald-500 transition-all duration-500 rounded-full" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-center gap-3">
+            <i class="ph-bold ph-trophy text-emerald-600 text-2xl shrink-0"></i>
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Ronda</p>
+              <p id="roundPointsDisplay" class="text-2xl font-black text-emerald-600 tabular-nums leading-tight">0</p>
+            </div>
+          </div>
+
+          <div class="hidden sm:flex bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 items-center gap-3">
+            <i class="ph-bold ph-check-square text-teal-600 text-2xl shrink-0"></i>
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Llenas</p>
+              <p class="text-2xl font-black text-slate-900 tabular-nums leading-tight"><span id="filledCount">0</span>/<span id="totalCatCount">8</span></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="startRoundBtn" class="py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-base shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2.5 transition active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <i class="ph-fill ph-play-circle text-2xl"></i>
+            INICIAR RONDA
+          </button>
+
+          <button id="stopBtn" disabled class="py-3.5 px-5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-black text-xl tracking-wider uppercase shadow-md flex items-center justify-center gap-2.5 transition active:scale-[0.97] cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed">
+            <i class="ph-fill ph-hand-palm text-2xl"></i>
+            ¡STOP!
+            <span class="text-[10px] font-semibold opacity-85 hidden md:inline">(ESC)</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABLERO PRINCIPAL EN UNA SOLA FILA HORIZONTAL -->
+    <section id="boardSection" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-5 py-3.5 border-b border-slate-200 bg-slate-50/80">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="ph-bold ph-table text-indigo-600"></i>
+            Hoja de Juego (Una sola fila)
+          </h2>
+          <span id="boardLetterBadge" class="hidden px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-black">
+            Letra: A
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3 text-xs text-slate-500">
+          <span id="instructionText" class="font-medium">
+            <i class="ph-fill ph-lock-key text-amber-500"></i> Campos bloqueados hasta iniciar
+          </span>
+          <button id="clearInputsBtn" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 font-semibold transition cursor-pointer">
+            Limpiar
+          </button>
+        </div>
+      </div>
+
+      <!-- Contenedor con scroll horizontal suave -->
+      <div class="overflow-x-auto stop-scroll">
+        <table class="w-full border-collapse text-left min-w-max">
+          <thead id="stopTableHead">
+            <!-- Encabezados de categorías + TOTAL generados por JS -->
+          </thead>
+          <tbody id="stopTableBody">
+            <!-- Fila única de inputs + selectores de puntaje (0, 50, 100, 200) -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Ranking e Historial -->
+    <section id="scoreboardSection" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Ranking de la Oficina -->
+      <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="ph-fill ph-ranking text-amber-500 text-xl"></i>
+              Ranking de la Oficina
+            </h2>
+            <p class="text-xs text-slate-500">Agrega a tus compañeros y suma los puntos de la fila con un clic.</p>
+          </div>
+        </div>
+
+        <form id="addPlayerForm" class="flex gap-2">
+          <input id="newPlayerName" type="text" maxlength="25" placeholder="Nombre del compañero (ej: Andrea)" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition cursor-pointer shrink-0">
+            Agregar
+          </button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                <th class="py-2 px-3">#</th>
+                <th class="py-2 px-3">Jugador</th>
+                <th class="py-2 px-3 text-right">Puntos Totales</th>
+                <th class="py-2 px-3 text-right">Sumar Ronda</th>
+                <th class="py-2 px-2 text-center"></th>
+              </tr>
+            </thead>
+            <tbody id="playersTableBody" class="divide-y divide-slate-100 text-sm">
+              <!-- Dinámico -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Historial de Rondas -->
+      <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="ph-bold ph-clock-counter-clockwise text-teal-600 text-xl"></i>
+            Historial de Rondas
+          </h2>
+          <button id="clearHistoryBtn" class="text-xs font-semibold text-slate-400 hover:text-rose-600 transition cursor-pointer">
+            Borrar historial
+          </button>
+        </div>
+
+        <div id="roundHistoryList" class="space-y-2 max-h-[260px] overflow-y-auto pr-1 stop-scroll">
+          <div class="text-center py-8 text-slate-400 text-sm border border-dashed border-slate-300 rounded-xl">
+            Aún no se ha completado ninguna ronda.
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- Modal: Categorías personalizables -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-pop-in">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-slate-50">
+        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+          <i class="ph-bold ph-sliders-horizontal text-amber-600"></i>
+          Personalizar Categorías
+        </h3>
+        <button id="closeSettingsBtn" class="w-8 h-8 rounded-lg hover:bg-slate-200 flex items-center justify-center text-slate-500 transition cursor-pointer">
+          <i class="ph-bold ph-x text-lg"></i>
         </button>
       </div>
 
+      <div class="p-5 space-y-4">
+        <form id="addCategoryForm" class="flex gap-2">
+          <input id="newCategoryInput" type="text" maxlength="24" placeholder="Nueva categoría (ej: Serie / Película)" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer shrink-0">
+            Agregar
+          </button>
+        </form>
+
+        <div class="max-h-60 overflow-y-auto space-y-2 pr-1 stop-scroll" id="modalCategoriesList">
+          <!-- Dinámico -->
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-200">
+          <button id="resetCategoriesBtn" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 transition cursor-pointer">
+            Restaurar 8 por defecto
+          </button>
+          <button id="doneSettingsBtn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition cursor-pointer">
+            Listo
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold shadow-xl flex items-center gap-2 animate-pop-in">
+    <i id="toastIcon" class="ph-fill ph-check-circle text-emerald-400 text-lg"></i>
+    <span id="toastMessage">Mensaje</span>
+  </div>
+
   <script>
-    // ==========================================
-    // 1. GESTIÓN DE MODOS (ESCRIBIR VS DIBUJAR)
-    // ==========================================
-    let currentMode = 'text';
-    const btnModeText = document.getElementById('btnModeText');
-    const btnModeDraw = document.getElementById('btnModeDraw');
-    const textControls = document.getElementById('textControls');
-    const drawControls = document.getElementById('drawControls');
-    const cardMessage = document.getElementById('cardMessage');
-    const canvas = document.getElementById('drawingCanvas');
-    const ctx = canvas.getContext('2d');
+    /*************************************************************************
+     * ESTADO GLOBAL
+     *************************************************************************/
+    const SPANISH_ALPHABET = [
+      'A','B','C','D','E','F','G','H','I','J','K','L','M','N','Ñ',
+      'O','P','Q','R','S','T','U','V','W','X','Y','Z'
+    ];
 
-    function setMode(mode) {
-      currentMode = mode;
-      if (mode === 'text') {
-        btnModeText.className = 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-bold transition bg-[#8B1E24] text-white shadow-sm';
-        btnModeDraw.className = 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-bold transition text-[#8B1E24] hover:bg-[#8B1E24]/10';
-        textControls.classList.remove('hidden');
-        textControls.classList.add('flex');
-        drawControls.classList.add('hidden');
-        drawControls.classList.remove('flex');
-        
-        // Habilitar texto y desactivar interacción del canvas (pero mantener visible el dibujo)
-        canvas.classList.add('pointer-events-none');
-        cardMessage.focus();
+    const DEFAULT_CATEGORIES = [
+      'Nombre',
+      'Apellido',
+      'Ciudad / País',
+      'Animal',
+      'Fruta / Comida',
+      'Color',
+      'Cosa / Objeto',
+      'Marca / Famoso'
+    ];
+
+    const state = {
+      phase: 'waiting', // 'waiting' | 'spinning' | 'playing' | 'stopped'
+      round: 1,
+      currentLetter: null,
+      usedLetters: [],
+      categories: [...DEFAULT_CATEGORIES],
+      entries: {},
+      players: [
+        { id: 1, name: 'Ana', total: 0 },
+        { id: 2, name: 'Carlos', total: 0 },
+        { id: 3, name: 'Laura', total: 0 }
+      ],
+      history: [],
+      timeLimitSeconds: 180,
+      remainingSeconds: 180,
+      timerInterval: null,
+      stoppedByTimeout: false,
+      soundEnabled: true
+    };
+
+    const el = {
+      statusBadge: document.getElementById('statusBadge'),
+      roundNumber: document.getElementById('roundNumber'),
+      toggleSoundBtn: document.getElementById('toggleSoundBtn'),
+      soundIcon: document.getElementById('soundIcon'),
+      soundLabel: document.getElementById('soundLabel'),
+      openSettingsBtn: document.getElementById('openSettingsBtn'),
+      catCountBadge: document.getElementById('catCountBadge'),
+      nextRoundBtn: document.getElementById('nextRoundBtn'),
+
+      stopBanner: document.getElementById('stopBanner'),
+      stopBannerTitle: document.getElementById('stopBannerTitle'),
+      stopFinalTime: document.getElementById('stopFinalTime'),
+      bannerNextBtn: document.getElementById('bannerNextBtn'),
+
+      excludeUsedToggle: document.getElementById('excludeUsedToggle'),
+      letterDisplay: document.getElementById('letterDisplay'),
+      spinBtn: document.getElementById('spinBtn'),
+      usedCount: document.getElementById('usedCount'),
+      usedLettersContainer: document.getElementById('usedLettersContainer'),
+      clearUsedBtn: document.getElementById('clearUsedBtn'),
+
+      timerDisplay: document.getElementById('timerDisplay'),
+      timeLimitSelect: document.getElementById('timeLimitSelect'),
+      timerProgressBar: document.getElementById('timerProgressBar'),
+      roundPointsDisplay: document.getElementById('roundPointsDisplay'),
+      filledCount: document.getElementById('filledCount'),
+      totalCatCount: document.getElementById('totalCatCount'),
+      startRoundBtn: document.getElementById('startRoundBtn'),
+      stopBtn: document.getElementById('stopBtn'),
+
+      boardLetterBadge: document.getElementById('boardLetterBadge'),
+      instructionText: document.getElementById('instructionText'),
+      clearInputsBtn: document.getElementById('clearInputsBtn'),
+      stopTableHead: document.getElementById('stopTableHead'),
+      stopTableBody: document.getElementById('stopTableBody'),
+
+      addPlayerForm: document.getElementById('addPlayerForm'),
+      newPlayerName: document.getElementById('newPlayerName'),
+      playersTableBody: document.getElementById('playersTableBody'),
+
+      roundHistoryList: document.getElementById('roundHistoryList'),
+      clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+
+      settingsModal: document.getElementById('settingsModal'),
+      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+      doneSettingsBtn: document.getElementById('doneSettingsBtn'),
+      addCategoryForm: document.getElementById('addCategoryForm'),
+      newCategoryInput: document.getElementById('newCategoryInput'),
+      modalCategoriesList: document.getElementById('modalCategoriesList'),
+      resetCategoriesBtn: document.getElementById('resetCategoriesBtn'),
+
+      toast: document.getElementById('toast'),
+      toastIcon: document.getElementById('toastIcon'),
+      toastMessage: document.getElementById('toastMessage')
+    };
+
+    /*************************************************************************
+     * SONIDO (Tone.js)
+     *************************************************************************/
+    let synth = null;
+    function playSound(type) {
+      if (!state.soundEnabled || typeof Tone === 'undefined') return;
+      try {
+        if (Tone.context.state !== 'running') Tone.start();
+        if (!synth) synth = new Tone.PolySynth(Tone.Synth).toDestination();
+        if (type === 'tick') synth.triggerAttackRelease('C5', '32n', undefined, 0.08);
+        else if (type === 'win') synth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', undefined, 0.2);
+        else if (type === 'start') {
+          synth.triggerAttackRelease('A4', '16n', undefined, 0.2);
+          setTimeout(() => synth.triggerAttackRelease('E5', '8n', undefined, 0.22), 100);
+        } else if (type === 'stop') {
+          synth.triggerAttackRelease(['C4', 'G3'], '4n', undefined, 0.35);
+          setTimeout(() => synth.triggerAttackRelease(['A3', 'E3'], '4n', undefined, 0.35), 140);
+        } else if (type === 'score') synth.triggerAttackRelease('G5', '32n', undefined, 0.12);
+      } catch (e) {}
+    }
+
+    /*************************************************************************
+     * UTILIDADES
+     *************************************************************************/
+    let toastTimeout = null;
+    function showToast(message, isError = false) {
+      el.toastMessage.textContent = message;
+      el.toastIcon.className = isError
+        ? 'ph-fill ph-warning-circle text-rose-400 text-lg'
+    function updateTimerUI() {
+      el.timerDisplay.textContent = formatTime(state.remainingSeconds);
+      const pct = state.timeLimitSeconds > 0
+        ? Math.max(0, Math.min(100, (state.remainingSeconds / state.timeLimitSeconds) * 100))
+        : 0;
+      el.timerProgressBar.style.width = `${pct}%`;
+
+      if (state.remainingSeconds <= 15 && state.phase === 'playing') {
+        el.timerProgressBar.className = 'h-full bg-rose-600 transition-all duration-500 rounded-full animate-pulse';
+        el.timerDisplay.classList.add('animate-timer-urgent');
+      } else if (state.remainingSeconds <= 60 && state.phase === 'playing') {
+        el.timerProgressBar.className = 'h-full bg-amber-500 transition-all duration-500 rounded-full';
+        el.timerDisplay.classList.remove('animate-timer-urgent');
       } else {
-        btnModeDraw.className = 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-bold transition bg-[#8B1E24] text-white shadow-sm';
-        btnModeText.className = 'flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-bold transition text-[#8B1E24] hover:bg-[#8B1E24]/10';
-        drawControls.classList.remove('hidden');
-        drawControls.classList.add('flex');
-        textControls.classList.add('hidden');
-        textControls.classList.remove('flex');
-        
-        // Habilitar canvas para dibujar encima
-        canvas.classList.remove('pointer-events-none');
-        showToast('Modo dibujo activo: usa tu dedo o mouse sobre la tarjeta');
+        el.timerProgressBar.className = 'h-full bg-emerald-500 transition-all duration-500 rounded-full';
+        el.timerDisplay.classList.remove('animate-timer-urgent');
       }
     }
 
-    // ==========================================
-    // 2. ESTILOS DE TEXTO
-    // ==========================================
-    function updateTextStyle() {
-      const font = document.getElementById('fontSelector').value;
-      const size = document.getElementById('sizeSelector').value;
-      cardMessage.className = `card-textarea ${font} ${size} p-2`;
-    }
+    function updateStatusUI() {
+      el.roundNumber.textContent = state.round;
+      el.catCountBadge.textContent = state.categories.length;
+      el.totalCatCount.textContent = state.categories.length;
 
-    function setTextColor(color) {
-      cardMessage.style.color = color;
-    }
-
-    // ==========================================
-    // 3. LIENZO DE DIBUJO A MANO ALZADA (CANVAS)
-    // ==========================================
-    let isDrawing = false;
-    let brushColor = '#8B1E24';
-    let drawHistory = [];
-
-    function resizeCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      // Guardar contenido actual antes de redimensionar
-      const tempData = canvas.width > 0 ? canvas.toDataURL() : null;
-      canvas.width = rect.width;
-      canvas.height = rect.height;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      if (tempData) {
-        const img = new Image();
-        img.onload = () => ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        img.src = tempData;
+      if (state.phase === 'waiting') {
+        el.statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300';
+        el.statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> Esperando letra';
+        el.instructionText.innerHTML = '<i class="ph-fill ph-lock-key text-amber-500"></i> Campos bloqueados hasta iniciar';
+      } else if (state.phase === 'spinning') {
+        el.statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-100 text-indigo-800 border border-indigo-300';
+        el.statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span> Sorteando...';
+        el.instructionText.innerHTML = 'Girando la ruleta de letras...';
+      } else if (state.phase === 'playing') {
+        el.statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300';
+        el.statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> ¡EN JUEGO!';
+        el.instructionText.innerHTML = `<i class="ph-fill ph-lightning text-emerald-600"></i> ¡Escribe con la <strong>${state.currentLetter}</strong>! Navega libremente con <strong>Tab</strong>, <strong>Enter</strong> o <strong>Flechas</strong>`;
+      } else if (state.phase === 'stopped') {
+        el.statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-100 text-rose-800 border border-rose-300';
+        el.statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-600"></span> ¡STOP!';
+        el.instructionText.innerHTML = '<i class="ph-fill ph-hand-palm text-rose-600"></i> Bloqueado • Asigna puntos en cada columna';
       }
+
+      el.spinBtn.disabled = state.phase === 'spinning' || state.phase === 'playing';
+      el.startRoundBtn.disabled = state.phase !== 'waiting' || !state.currentLetter;
+      el.stopBtn.disabled = state.phase !== 'playing';
+      el.timeLimitSelect.disabled = state.phase === 'playing';
+      el.stopBtn.classList.toggle('btn-stop-active', state.phase === 'playing');
+
+      if (state.currentLetter) {
+        el.boardLetterBadge.classList.remove('hidden');
+        el.boardLetterBadge.textContent = `Letra: ${state.currentLetter}`;
+      } else {
+        el.boardLetterBadge.classList.add('hidden');
+      }
+
+      if (state.phase === 'stopped') {
+        el.stopBanner.classList.remove('hidden');
+        el.stopBannerTitle.textContent = state.stoppedByTimeout
+          ? '¡TIEMPO AGOTADO — STOP!'
+          : '¡STOP! ¡Manos arriba!';
+        const elapsed = Math.max(0, state.timeLimitSeconds - state.remainingSeconds);
+        el.stopFinalTime.textContent = formatTime(elapsed);
+      } else {
+        el.stopBanner.classList.add('hidden');
+      }
+
+      updateTimerUI();
+      const filled = state.categories.filter(cat => (state.entries[cat]?.text || '').trim().length > 0).length;
+      el.filledCount.textContent = filled;
+      const totalPts = getRoundTotal();
+      el.roundPointsDisplay.textContent = totalPts;
+      const cellTotal = document.getElementById('tableRoundTotal');
+      if (cellTotal) cellTotal.textContent = totalPts;
     }
 
-    window.addEventListener('load', resizeCanvas);
-    window.addEventListener('resize', resizeCanvas);
-
-    function setBrushColor(color) {
-      brushColor = color;
-    }
-
-    function saveDrawState() {
-      if (drawHistory.length > 15) drawHistory.shift();
-      drawHistory.push(canvas.toDataURL());
-    }
-
-    function undoDraw() {
-      if (drawHistory.length === 0) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    function renderUsedLetters() {
+      el.usedCount.textContent = state.usedLetters.length;
+      if (state.usedLetters.length === 0) {
+        el.usedLettersContainer.innerHTML = '<span class="text-[11px] text-slate-400 italic">Ninguna aún</span>';
         return;
       }
-      const previous = drawHistory.pop();
-      const img = new Image();
-      img.onload = () => {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      };
-      img.src = previous;
+      el.usedLettersContainer.innerHTML = state.usedLetters.map(l => `
+        <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-indigo-50 border border-indigo-200 text-[11px] font-black text-indigo-700">${l}</span>
+      `).join('');
     }
 
-    function clearCanvas() {
-      saveDrawState();
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-    }
+    /**
+     * Renderiza la tabla en UNA SOLA FILA HORIZONTAL:
+     * Encabezado: [Cat 1] [Cat 2] ... [Cat N] [TOTAL]
+     * Fila única: [Input + botones pts] ...   [Suma Total]
+     */
+    function renderSingleRowBoard() {
+      ensureEntries();
+      const inputsDisabled = state.phase !== 'playing';
+      const totalPts = getRoundTotal();
 
-    function getPointerPos(e) {
-      const rect = canvas.getBoundingClientRect();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: clientX - rect.left,
-        y: clientY - rect.top
-      };
-    }
+      // Encabezados
+      el.stopTableHead.innerHTML = `
+        <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
+          ${state.categories.map((cat, idx) => `
+            <th class="px-3 py-3 border-r border-slate-700 font-extrabold whitespace-nowrap min-w-[165px]">
+              <span class="text-teal-400 mr-1">${idx + 1}.</span>${cat}
+            </th>
+          `).join('')}
+          <th class="px-4 py-3 font-black text-center bg-indigo-700 whitespace-nowrap min-w-[100px] sticky right-0 z-10 shadow-[-4px_0_8px_rgba(0,0,0,0.08)]">
+            TOTAL
+          </th>
+        </tr>
+      `;
 
-    function startDrawing(e) {
-      if (currentMode !== 'draw') return;
-      isDrawing = true;
-      saveDrawState();
-      const pos = getPointerPos(e);
-      ctx.beginPath();
-      ctx.moveTo(pos.x, pos.y);
-      ctx.strokeStyle = brushColor;
-      ctx.lineWidth = document.getElementById('brushSize').value;
-    }
+      // Fila única de inputs y puntuación rápida
+      el.stopTableBody.innerHTML = `
+        <tr class="bg-white align-top">
+          ${state.categories.map((cat, idx) => {
+            const entry = state.entries[cat];
+            const score = entry.score || 0;
+            const textVal = (entry.text || '').replace(/"/g, '&quot;');
 
-    function draw(e) {
-      if (!isDrawing || currentMode !== 'draw') return;
-      e.preventDefault();
-      const pos = getPointerPos(e);
-      ctx.lineTo(pos.x, pos.y);
-      ctx.stroke();
-    }
+            const scoreButtons = [0, 50, 100, 200].map(val => {
+              const active = score === val && (val > 0 || state.phase === 'stopped');
+              const styles = {
+                0: active ? 'bg-slate-700 text-white border-slate-700' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100',
+                50: active ? 'bg-amber-500 text-slate-950 border-amber-500 font-black' : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100',
+                100: active ? 'bg-emerald-600 text-white border-emerald-600 font-black' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100',
+                200: active ? 'bg-indigo-600 text-white border-indigo-600 font-black' : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+              };
+              return `
+                <button
+                  type="button"
+                  data-cat="${cat}"
+                  data-score="${val}"
+                  class="score-btn px-1.5 py-1 rounded-md border text-[11px] font-bold transition cursor-pointer ${styles[val]}"
+                >${val}</button>
+              `;
+            }).join('');
 
-    function stopDrawing() {
-      if (!isDrawing) return;
-      isDrawing = false;
-      ctx.closePath();
-    }
-
-    canvas.addEventListener('mousedown', startDrawing);
-    canvas.addEventListener('mousemove', draw);
-    canvas.addEventListener('mouseup', stopDrawing);
-    canvas.addEventListener('mouseleave', stopDrawing);
-
-    canvas.addEventListener('touchstart', startDrawing, { passive: false });
-    canvas.addEventListener('touchmove', draw, { passive: false });
-    canvas.addEventListener('touchend', stopDrawing);
-
-    // ==========================================
-    // 4. FOTO POLAROID SUBIR, ARRASTRAR Y AJUSTAR
-    // ==========================================
-    const polaroidContainer = document.getElementById('polaroidContainer');
-    const uploadedPhoto = document.getElementById('uploadedPhoto');
-    let photoRotation = -3;
-    let photoWidth = 185;
-
-    function handlePhotoUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        uploadedPhoto.src = e.target.result;
-        polaroidContainer.classList.remove('hidden');
-        showToast('¡Foto agregada! Arrástrala para acomodarla donde quieras');
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function resizePhoto(delta) {
-      photoWidth = Math.max(110, Math.min(340, photoWidth + delta));
-      polaroidContainer.style.width = photoWidth + 'px';
-      uploadedPhoto.style.height = (photoWidth * 0.88) + 'px';
-    }
-
-    function rotatePhoto() {
-      photoRotation = photoRotation === -3 ? 4 : (photoRotation === 4 ? 0 : -3);
-      polaroidContainer.style.transform = `translate(-50%, -50%) rotate(${photoRotation}deg)`;
-    }
-
-    function removePhoto() {
-      polaroidContainer.classList.add('hidden');
-      uploadedPhoto.src = '';
-      document.getElementById('photoUpload').value = '';
-    }
-
-    // Lógica de arrastre (Mouse y Touch) para la Polaroid
-    let isDraggingPhoto = false;
-    let dragOffsetX = 0;
-    let dragOffsetY = 0;
-
-    polaroidContainer.addEventListener('mousedown', startDragPhoto);
-    polaroidContainer.addEventListener('touchstart', startDragPhoto, { passive: false });
-
-    function startDragPhoto(e) {
-      // No arrastrar si se hace clic en los botones o en el input de caption
-      if (e.target.tagName === 'BUTTON' || e.target.tagName === 'INPUT') return;
-      
-      isDraggingPhoto = true;
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      
-      const cardRect = document.getElementById('birthdayCard').getBoundingClientRect();
-      const photoRect = polaroidContainer.getBoundingClientRect();
-      
-      // Calcular el centro actual de la foto relativo a la tarjeta
-      const currentCenterX = (photoRect.left - cardRect.left) + (photoRect.width / 2);
-      const currentCenterY = (photoRect.top - cardRect.top) + (photoRect.height / 2);
-      
-      dragOffsetX = clientX - currentCenterX;
-      dragOffsetY = clientY - currentCenterY;
-    }
-
-    window.addEventListener('mousemove', dragPhoto);
-    window.addEventListener('touchmove', dragPhoto, { passive: false });
-
-    function dragPhoto(e) {
-      if (!isDraggingPhoto) return;
-      e.preventDefault();
-      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      
-      const cardRect = document.getElementById('birthdayCard').getBoundingClientRect();
-      let newLeft = ((clientX - dragOffsetX) / cardRect.width) * 100;
-      let newTop = ((clientY - dragOffsetY) / cardRect.height) * 100;
-      
-      // Mantener dentro de los márgenes de la tarjeta
-      newLeft = Math.max(15, Math.min(85, newLeft));
-      newTop = Math.max(20, Math.min(85, newTop));
-      
-      polaroidContainer.style.left = newLeft + '%';
-      polaroidContainer.style.top = newTop + '%';
-    }
-
-    window.addEventListener('mouseup', () => isDraggingPhoto = false);
-    window.addEventListener('touchend', () => isDraggingPhoto = false);
-
-    // ==========================================
-    // 5. DESCARGAR COMO IMAGEN (PNG ALTA CALIDAD)
-    // ==========================================
-    async function downloadPNG() {
-      const btn = document.getElementById('btnDownload');
-      const originalText = btn.innerHTML;
-      btn.innerHTML = '<span>⏳</span> Generando...';
-      btn.disabled = true;
-
-      // Ocultar temporalmente controles flotantes y placeholders
-      const noPrintEls = document.querySelectorAll('.photo-controls');
-      noPrintEls.forEach(el => el.style.display = 'none');
-      
-      const msgPlaceholder = cardMessage.placeholder;
-      const sigInput = document.getElementById('signatureInput');
-      const sigPlaceholder = sigInput.placeholder;
-      cardMessage.placeholder = '';
-      sigInput.placeholder = '';
-
-      try {
-        const cardElement = document.getElementById('birthdayCard');
-        const renderedCanvas = await html2canvas(cardElement, {
-          scale: 3, // Alta resolución ideal para imprimir en papelería
-          useCORS: true,
-          backgroundColor: '#FAF6F0'
+            return `
+              <td class="p-2.5 border-r border-slate-200 bg-white align-top">
+                <div class="flex flex-col gap-2">
+                  <div class="relative">
+                    <input
+                      type="text"
+                      data-cat-index="${idx}"
+                      data-cat-input="${cat}"
+                      value="${textVal}"
+                      ${inputsDisabled ? 'disabled' : ''}
+                      placeholder="${inputsDisabled ? 'Bloqueado' : (state.currentLetter || '') + '...'}"
+                      class="cat-input w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white focus:border-indigo-500 transition"
+                    />
+                  </div>
+                  <div class="flex items-center justify-between gap-1">
+                    ${scoreButtons}
+                  </div>
+                </div>
+      // Eventos de escritura + navegación 100% libre entre columnas (sin restricciones)
+      const allInputs = Array.from(document.querySelectorAll('.cat-input'));
+      allInputs.forEach((input, idx) => {
+        input.addEventListener('input', (e) => {
+          const cat = e.target.getAttribute('data-cat-input');
+          state.entries[cat].text = e.target.value;
+          const filled = state.categories.filter(c => (state.entries[c]?.text || '').trim().length > 0).length;
+          el.filledCount.textContent = filled;
         });
 
-        const link = document.createElement('a');
-        const authorName = sigInput.value.trim().replace(/\s+/g, '_') || 'Recuerdo';
-        link.download = `Tarjeta_Cumpleanos_23_${authorName}.png`;
-        link.href = renderedCanvas.toDataURL('image/png');
-        link.click();
-        showToast('¡Tarjeta descargada en alta calidad!');
-      } catch (err) {
-        console.error(err);
-        showToast('Hubo un detalle al exportar. Usa el botón Imprimir -> Guardar como PDF.');
-      } finally {
-        noPrintEls.forEach(el => el.style.display = '');
-        cardMessage.placeholder = msgPlaceholder;
-        sigInput.placeholder = sigPlaceholder;
-        btn.innerHTML = originalText;
-        btn.disabled = false;
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const nextInput = allInputs[idx + 1] || allInputs[0];
+            if (nextInput) {
+              nextInput.focus();
+              nextInput.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+          } else if (e.key === 'ArrowRight' && input.selectionEnd === input.value.length) {
+            const nextInput = allInputs[idx + 1];
+            if (nextInput) {
+              e.preventDefault();
+              nextInput.focus();
+              nextInput.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+          } else if (e.key === 'ArrowLeft' && input.selectionStart === 0) {
+            const prevInput = allInputs[idx - 1];
+            if (prevInput) {
+              e.preventDefault();
+              prevInput.focus();
+              prevInput.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            }
+          }
+        });
+      });
+
+      // Eventos de puntuación rápida (0, 50, 100, 200)
+      document.querySelectorAll('.score-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cat = btn.getAttribute('data-cat');
+          const val = Number(btn.getAttribute('data-score'));
+          state.entries[cat].score = val;
+          playSound('score');
+          renderSingleRowBoard();
+          renderPlayers();
+          updateStatusUI();
+        });
+      });
+    }
+
+    function renderPlayers() {
+      const sorted = [...state.players].sort((a, b) => b.total - a.total);
+      if (sorted.length === 0) {
+        el.playersTableBody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-slate-400 text-sm">Agrega jugadores para el ranking.</td></tr>';
+        return;
       }
+      const roundTotal = getRoundTotal();
+      el.playersTableBody.innerHTML = sorted.map((player, index) => {
+        const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : index + 1;
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-2.5 px-3 font-bold text-slate-500">${medal}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${player.name}</td>
+            <td class="py-2.5 px-3 text-right font-black text-emerald-600 tabular-nums">${player.total} pts</td>
+            <td class="py-2.5 px-3 text-right">
+              <button data-add-player="${player.id}" class="add-score-player-btn px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold transition cursor-pointer">
+                +${roundTotal}
+              </button>
+            </td>
+            <td class="py-2.5 px-2 text-center">
+              <button data-del-player="${player.id}" class="del-player-btn text-slate-400 hover:text-rose-600 transition cursor-pointer" title="Quitar">
+                <i class="ph-bold ph-trash"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.add-score-player-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-add-player'));
+          const pts = getRoundTotal();
+          if (pts === 0) return showToast('Asigna puntos en la fila primero.', true);
+          const p = state.players.find(x => x.id === id);
+          if (p) {
+            p.total += pts;
+            playSound('win');
+            renderPlayers();
+            showToast(`+${pts} pts sumados a ${p.name}`);
+          }
+        });
+      });
+
+      document.querySelectorAll('.del-player-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-del-player'));
+          state.players = state.players.filter(p => p.id !== id);
+          renderPlayers();
+        });
+      });
     }
 
-    // ==========================================
-    // 6. REINICIAR Y NOTIFICACIONES
-    // ==========================================
-    function confirmReset() {
-      const modal = document.getElementById('resetModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeResetModal() {
-      const modal = document.getElementById('resetModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function executeReset() {
-      cardMessage.value = '';
-      document.getElementById('signatureInput').value = '';
-      document.getElementById('photoCaption').value = '';
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      drawHistory = [];
-      removePhoto();
-      closeResetModal();
-      setMode('text');
-      showToast('Tarjeta limpia y lista para escribir');
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.classList.remove('opacity-0');
-      setTimeout(() => {
-        toast.classList.add('opacity-0');
-      }, 3000);
-    }
-
-    // ==========================================
-    // 7. MODAL "PRUEBA DE INOCENCIA" (WHATSAPP)
-    // ==========================================
-    // Si quieres dejar la captura fija para todos en GitHub Pages,
-    // guarda la imagen como "prueba.jpg" en la misma carpeta y pon esa ruta aquí:
-    const DEFAULT_PROOF_URL = ''; 
-
-    function openProofModal() {
-      const modal = document.getElementById('proofModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeProofModal() {
-      const modal = document.getElementById('proofModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function setProofPreview(src) {
-      const img = document.getElementById('proofImagePreview');
-      const placeholder = document.getElementById('proofPlaceholder');
-      const btnRemove = document.getElementById('btnRemoveProof');
-      const label = document.getElementById('proofUploadLabel');
-
-      if (src) {
-        img.src = src;
-        img.classList.remove('hidden');
-        placeholder.classList.add('hidden');
-        btnRemove.classList.remove('hidden');
-        label.textContent = 'Cambiar pantallazo';
-      } else {
-        img.src = '';
-        img.classList.add('hidden');
-        placeholder.classList.remove('hidden');
-        btnRemove.classList.add('hidden');
-        label.textContent = 'Adjuntar pantallazo real';
+    function renderHistory() {
+      if (state.history.length === 0) {
+        el.roundHistoryList.innerHTML = '<div class="text-center py-8 text-slate-400 text-sm border border-dashed border-slate-300 rounded-xl">Aún no se ha completado ninguna ronda.</div>';
+        return;
       }
+      el.roundHistoryList.innerHTML = [...state.history].reverse().map(item => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-indigo-100 border border-indigo-200 flex items-center justify-center text-indigo-700 font-black text-base">${item.letter}</div>
+            <div>
+              <p class="text-sm font-bold text-slate-900">Ronda ${item.round}</p>
+              <p class="text-xs text-slate-500">Tiempo: ${item.time} • ${item.filled}/${item.totalCats} llenas</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold border border-emerald-200">${item.points} pts</span>
+        </div>
+      `).join('');
     }
 
-    function handleProofUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
+    function renderModalCategories() {
+      el.modalCategoriesList.innerHTML = state.categories.map((cat, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+          <input type="text" data-edit-cat-idx="${idx}" value="${cat.replace(/"/g, '&quot;')}" class="edit-cat-input flex-1 bg-transparent text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:px-2 focus:rounded border border-transparent focus:border-indigo-400" />
+          <button data-remove-cat="${cat}" class="remove-cat-btn text-slate-400 hover:text-rose-600 transition cursor-pointer shrink-0" title="Eliminar">
+            <i class="ph-bold ph-trash text-base"></i>
+          </button>
+        </div>
+      `).join('');
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const dataUrl = e.target.result;
-        setProofPreview(dataUrl);
-        try {
-          localStorage.setItem('alexa_proof_screenshot', dataUrl);
-        } catch (err) {
-          // Si la imagen es muy pesada para localStorage, igual queda visible en la sesión
+      document.querySelectorAll('.edit-cat-input').forEach(inp => {
+        inp.addEventListener('change', (e) => {
+          const i = Number(e.target.getAttribute('data-edit-cat-idx'));
+          const oldName = state.categories[i];
+          const newName = e.target.value.trim();
+          if (!newName || (newName !== oldName && state.categories.includes(newName))) {
+            e.target.value = oldName;
+            return;
+          }
+          state.categories[i] = newName;
+          state.entries[newName] = state.entries[oldName] || { text: '', score: 0 };
+          if (newName !== oldName) delete state.entries[oldName];
+          renderSingleRowBoard();
+          updateStatusUI();
+        });
+      });
+
+      document.querySelectorAll('.remove-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.categories.length <= 2) return showToast('Mínimo 2 categorías.', true);
+          const cat = btn.getAttribute('data-remove-cat');
+          state.categories = state.categories.filter(c => c !== cat);
+          delete state.entries[cat];
+          renderModalCategories();
+          renderSingleRowBoard();
+          updateStatusUI();
+        });
+      });
+    }
+
+    /*************************************************************************
+     * ACCIONES DE JUEGO
+     *************************************************************************/
+    function spinLetter() {
+      if (state.phase === 'spinning' || state.phase === 'playing') return;
+      const pool = el.excludeUsedToggle.checked
+        ? SPANISH_ALPHABET.filter(l => !state.usedLetters.includes(l))
+        : SPANISH_ALPHABET;
+      if (pool.length === 0) return showToast('¡Ya salieron las 27 letras! Pulsa Reiniciar.', true);
+
+      state.phase = 'spinning';
+      el.letterDisplay.classList.remove('animate-letter-win');
+      updateStatusUI();
+
+      let ticks = 0;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      const interval = setInterval(() => {
+        el.letterDisplay.textContent = SPANISH_ALPHABET[Math.floor(Math.random() * SPANISH_ALPHABET.length)];
+        playSound('tick');
+        if (++ticks >= 16) {
+          clearInterval(interval);
+          state.currentLetter = chosen;
+          if (!state.usedLetters.includes(chosen)) state.usedLetters.push(chosen);
+          state.phase = 'waiting';
+          el.letterDisplay.textContent = chosen;
+          el.letterDisplay.classList.add('animate-letter-win');
+          playSound('win');
+          renderUsedLetters();
+          renderSingleRowBoard();
+          updateStatusUI();
         }
-        showToast('¡Prueba adjuntada con éxito! Tu honor está a salvo 😂');
-      };
-      reader.readAsDataURL(file);
+      }, 70);
     }
 
-    function removeProofImage() {
-      localStorage.removeItem('alexa_proof_screenshot');
-      document.getElementById('proofUploadInput').value = '';
-      setProofPreview(DEFAULT_PROOF_URL);
-      showToast('Captura removida');
+    function startRound() {
+      if (!state.currentLetter) return showToast('Primero genera una letra al azar.', true);
+      state.phase = 'playing';
+      state.stoppedByTimeout = false;
+      state.timeLimitSeconds = Number(el.timeLimitSelect.value) || 180;
+      state.remainingSeconds = state.timeLimitSeconds;
+      updateTimerUI();
+      playSound('start');
+
+      clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        state.remainingSeconds--;
+        updateTimerUI();
+        if (state.remainingSeconds <= 5 && state.remainingSeconds > 0) {
+          playSound('tick');
+        }
+        if (state.remainingSeconds <= 0) {
+          state.remainingSeconds = 0;
+          triggerStop(true);
+        }
+      }, 1000);
+
+      renderSingleRowBoard();
+      updateStatusUI();
+      const firstInput = document.querySelector('.cat-input');
+      if (firstInput) firstInput.focus();
     }
 
-    // Cargar prueba guardada al iniciar
-    window.addEventListener('DOMContentLoaded', () => {
-      const savedProof = localStorage.getItem('alexa_proof_screenshot') || DEFAULT_PROOF_URL;
-      if (savedProof) {
-        setProofPreview(savedProof);
+    function triggerStop(isTimeout = false) {
+      if (state.phase !== 'playing') return;
+      clearInterval(state.timerInterval);
+      state.phase = 'stopped';
+      state.stoppedByTimeout = Boolean(isTimeout);
+      playSound('stop');
+      renderSingleRowBoard();
+      updateStatusUI();
+    }
+
+    function nextRound() {
+      if (state.phase === 'stopped' && state.currentLetter) {
+        const filled = state.categories.filter(c => (state.entries[c]?.text || '').trim().length > 0).length;
+        const elapsed = Math.max(0, state.timeLimitSeconds - state.remainingSeconds);
+        state.history.push({
+          round: state.round,
+          letter: state.currentLetter,
+          time: formatTime(elapsed),
+          points: getRoundTotal(),
+          filled,
+          totalCats: state.categories.length
+        });
+        state.round++;
+        renderHistory();
+      }
+      clearInterval(state.timerInterval);
+      state.phase = 'waiting';
+      state.stoppedByTimeout = false;
+      state.currentLetter = null;
+      state.timeLimitSeconds = Number(el.timeLimitSelect.value) || 180;
+      state.remainingSeconds = state.timeLimitSeconds;
+      el.letterDisplay.textContent = '?';
+      state.entries = {};
+      ensureEntries();
+      renderSingleRowBoard();
+      renderPlayers();
+      updateStatusUI();
+      showToast('Ronda lista. ¡Genera la siguiente letra!');
+    }
+
+    /*************************************************************************
+     * EVENTOS
+     *************************************************************************/
+    el.spinBtn.addEventListener('click', spinLetter);
+    el.startRoundBtn.addEventListener('click', startRound);
+    el.stopBtn.addEventListener('click', () => triggerStop(false));
+    el.nextRoundBtn.addEventListener('click', nextRound);
+    el.bannerNextBtn.addEventListener('click', nextRound);
+
+    el.timeLimitSelect.addEventListener('change', () => {
+      if (state.phase !== 'playing') {
+        state.timeLimitSeconds = Number(el.timeLimitSelect.value) || 180;
+        state.remainingSeconds = state.timeLimitSeconds;
+        updateTimerUI();
       }
     });
+
+    // Atajo de teclado: ESC para ¡STOP! en cualquier momento
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.phase === 'playing') {
+        triggerStop(false);
+      } else if (e.key === ' ' && state.phase === 'playing' && document.activeElement.tagName !== 'INPUT') {
+        e.preventDefault();
+        triggerStop(false);
+      }
+    });
+
+    el.clearUsedBtn.addEventListener('click', () => {
+      state.usedLetters = [];
+      renderUsedLetters();
+      showToast('Letras usadas reiniciadas.');
+    });
+
+    el.clearInputsBtn.addEventListener('click', () => {
+      state.categories.forEach(c => state.entries[c] = { text: '', score: 0 });
+      renderSingleRowBoard();
+      renderPlayers();
+      updateStatusUI();
+    });
+
+    el.toggleSoundBtn.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      el.soundLabel.textContent = state.soundEnabled ? 'Sonido: ON' : 'Sonido: OFF';
+      el.soundIcon.className = state.soundEnabled
+        ? 'ph-fill ph-speaker-high text-indigo-600 text-lg'
+        : 'ph-fill ph-speaker-slash text-slate-400 text-lg';
+    });
+
+    el.addPlayerForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = el.newPlayerName.value.trim();
+      if (!name) return;
+      state.players.push({ id: Date.now(), name, total: 0 });
+      el.newPlayerName.value = '';
+      renderPlayers();
+    });
+
+    el.clearHistoryBtn.addEventListener('click', () => {
+      state.history = [];
+      renderHistory();
+    });
+
+    el.openSettingsBtn.addEventListener('click', () => {
+      renderModalCategories();
+      el.settingsModal.classList.remove('hidden');
+    });
+    const closeModal = () => el.settingsModal.classList.add('hidden');
+    el.closeSettingsBtn.addEventListener('click', closeModal);
+    el.doneSettingsBtn.addEventListener('click', closeModal);
+
+    el.addCategoryForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = el.newCategoryInput.value.trim();
+      if (!val || state.categories.includes(val)) return;
+      state.categories.push(val);
+      ensureEntries();
+      el.newCategoryInput.value = '';
+      renderModalCategories();
+      renderSingleRowBoard();
+      updateStatusUI();
+    });
+
+    el.resetCategoriesBtn.addEventListener('click', () => {
+      state.categories = [...DEFAULT_CATEGORIES];
+      ensureEntries();
+      renderModalCategories();
+      renderSingleRowBoard();
+      updateStatusUI();
+    });
+
+    // Inicializar
+    ensureEntries();
+    renderUsedLetters();
+    renderSingleRowBoard();
+    renderPlayers();
+    renderHistory();
+    updateStatusUI();
   </script>
 </body>
 </html>
