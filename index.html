@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>STOP Oficina - Juego Interactivo</title>
+  <title>STOP Oficina Multijugador</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter -->
@@ -18,7 +18,7 @@
   <style>
     body {
       font-family: 'Inter', sans-serif;
-      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 50%, #f8fafc 100%);
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f1f5f9 100%);
       color: #0f172a;
       min-height: 100vh;
     }
@@ -29,11 +29,11 @@
     }
 
     .btn-stop-active {
-      animation: pulse-stop 1.5s infinite;
+      animation: pulse-stop 1.4s infinite;
     }
 
     @keyframes pop-in {
-      0% { transform: scale(0.92); opacity: 0; }
+      0% { transform: scale(0.94); opacity: 0; }
       100% { transform: scale(1); opacity: 1; }
     }
 
@@ -51,17 +51,15 @@
       animation: letter-bounce 0.45s ease-out;
     }
 
-    /* Pulso de urgencia para el temporizador en los últimos 15s */
     @keyframes timer-urgent {
       0%, 100% { transform: scale(1); color: #dc2626; }
-      50% { transform: scale(1.06); color: #ef4444; }
+      50% { transform: scale(1.07); color: #ef4444; }
     }
 
     .animate-timer-urgent {
       animation: timer-urgent 0.7s infinite;
     }
 
-    /* Scrollbar limpio para la tabla horizontal */
     .stop-scroll::-webkit-scrollbar {
       height: 10px;
       width: 8px;
@@ -81,88 +79,184 @@
     input:disabled {
       cursor: not-allowed;
       background-color: #f1f5f9 !important;
-      color: #94a3b8 !important;
+      color: #64748b !important;
     }
   </style>
 </head>
-<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+<body class="antialiased selection:bg-teal-100 selection:text-teal-900">
 
-  <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-5 space-y-5">
-
-    <!-- Encabezado principal -->
-    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
-      <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-600 to-teal-500 flex items-center justify-center shadow-md shadow-indigo-500/20 text-white font-black text-2xl shrink-0">
+  <!-- ===================== PANTALLA 1: LOBBY ===================== -->
+  <div id="lobbyView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-3xl shadow-xl overflow-hidden animate-pop-in">
+      <!-- Header del Lobby -->
+      <div class="bg-slate-900 px-6 py-7 text-center relative overflow-hidden">
+        <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-teal-500/20 blur-2xl"></div>
+        <div class="absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-amber-500/20 blur-2xl"></div>
+        <div class="relative z-10 inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-400 to-cyan-600 text-slate-950 font-black text-3xl shadow-lg mb-3">
           S!
         </div>
+        <h1 class="relative z-10 text-2xl sm:text-3xl font-black text-white tracking-tight">
+          STOP <span class="text-teal-400">Oficina</span>
+        </h1>
+        <p class="relative z-10 text-slate-300 text-xs sm:text-sm font-medium mt-1">
+          Multijugador en tiempo real • Basta / Tutti Frutti
+        </p>
+      </div>
+
+      <!-- Formulario del Lobby -->
+      <div class="p-6 space-y-5">
         <div>
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-              STOP <span class="text-indigo-600">Oficina</span>
+          <label for="playerNameInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">
+            Tu nombre
+          </label>
+          <input
+            id="playerNameInput"
+            type="text"
+            maxlength="20"
+            placeholder="Ej: Andrea, Carlos, Laura..."
+            class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition"
+          />
+        </div>
+
+        <button
+          id="createRoomBtn"
+          class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 text-white font-black text-sm shadow-md flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer disabled:opacity-50"
+        >
+          <i class="ph-bold ph-plus-circle text-teal-400 text-xl"></i>
+          Crear Nueva Sala
+        </button>
+
+        <div class="flex items-center gap-3">
+          <div class="h-px bg-slate-200 flex-1"></div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">o únete con un código</span>
+          <div class="h-px bg-slate-200 flex-1"></div>
+        </div>
+
+        <form id="joinRoomForm" class="flex gap-2">
+          <input
+            id="roomCodeInput"
+            type="text"
+            maxlength="10"
+            placeholder="OFI-123"
+            class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-sm font-black uppercase tracking-widest text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white"
+          />
+          <button
+            type="submit"
+            id="joinRoomBtn"
+            class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-sm transition active:scale-[0.98] cursor-pointer shrink-0 disabled:opacity-50"
+          >
+            Unirse
+          </button>
+        </form>
+
+        <p id="lobbyStatusText" class="text-center text-xs text-slate-400 font-medium">
+          Conectando con el servidor en tiempo real...
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== PANTALLA 2: SALA DE JUEGO ===================== -->
+  <div id="gameView" class="hidden max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4">
+
+    <!-- Encabezado de la Sala -->
+    <header class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-slate-900 text-teal-400 flex items-center justify-center font-black text-xl shrink-0">
+          S!
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+              STOP <span class="text-teal-600">Oficina</span>
             </h1>
-            <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">
+            <span id="roomCodeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-900 text-amber-400 font-black text-xs tracking-wider">
+              OFI-000
+            </span>
+            <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300">
               <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-              Esperando letra
+              ESPERANDO
             </span>
           </div>
-          <p class="text-slate-500 text-xs sm:text-sm font-medium">
-            Hoja clásica en una sola fila • Ronda <span id="roundNumber" class="font-bold text-slate-900">1</span> • Usa <kbd class="px-1.5 py-0.5 text-[11px] bg-slate-100 border border-slate-300 rounded font-bold">Enter</kbd> o <kbd class="px-1.5 py-0.5 text-[11px] bg-slate-100 border border-slate-300 rounded font-bold">Tab</kbd> para saltar rápido
+          <p class="text-xs text-slate-500 font-medium truncate">
+            Ronda <strong id="roundNumber" class="text-slate-900">1</strong> • Tú eres <strong id="myNameLabel" class="text-teal-700">-</strong>
+            <span id="roleBadge" class="ml-1 inline-flex items-center px-1.5 py-0.2 rounded bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-extrabold uppercase">Jugador</span>
           </p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <button id="toggleSoundBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
-          <i id="soundIcon" class="ph-fill ph-speaker-high text-indigo-600 text-lg"></i>
-          <span id="soundLabel">Sonido: ON</span>
+        <button id="copyRoomBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-bold transition cursor-pointer">
+          <i class="ph-bold ph-copy text-base"></i>
+          Copiar link/código
         </button>
-        <button id="openSettingsBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
-          <i class="ph-bold ph-sliders-horizontal text-amber-600 text-lg"></i>
+        <button id="toggleSoundBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer">
+          <i id="soundIcon" class="ph-fill ph-speaker-high text-slate-700 text-base"></i>
+          <span id="soundLabel">ON</span>
+        </button>
+        <button id="openSettingsBtn" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition cursor-pointer">
+          <i class="ph-bold ph-sliders-horizontal text-base"></i>
           Categorías (<span id="catCountBadge">8</span>)
         </button>
-        <button id="nextRoundBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
-          <i class="ph-bold ph-arrows-clockwise text-base"></i>
-          Siguiente Ronda
+        <button id="leaveRoomBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 text-xs font-bold transition cursor-pointer">
+          <i class="ph-bold ph-sign-out text-base"></i>
+          Salir
         </button>
       </div>
     </header>
 
-    <!-- Banner de ¡STOP! -->
-    <div id="stopBanner" class="hidden animate-pop-in bg-gradient-to-r from-rose-600 via-red-600 to-rose-600 border-2 border-rose-300 rounded-2xl p-4 sm:p-5 shadow-lg shadow-rose-600/20 text-white">
+    <!-- Lista de Jugadores Conectados (en vivo) -->
+    <section class="bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm flex flex-wrap items-center gap-2">
+      <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mr-1 flex items-center gap-1">
+        <i class="ph-fill ph-users text-teal-600 text-base"></i>
+        Conectados (<span id="playersCount">0</span>):
+      </span>
+      <div id="connectedPlayersChips" class="flex flex-wrap gap-2">
+        <!-- Chips dinámicos -->
+      </div>
+    </section>
+
+    <!-- Banner de ¡STOP! / REVISIÓN -->
+    <div id="stopBanner" class="hidden animate-pop-in bg-gradient-to-r from-rose-600 via-red-600 to-rose-600 border-2 border-rose-300 rounded-2xl p-4 shadow-lg text-white">
       <div class="flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-        <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center text-white text-2xl shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-white text-2xl shrink-0">
             <i class="ph-fill ph-hand-palm"></i>
           </div>
           <div>
-            <h2 id="stopBannerTitle" class="text-xl sm:text-2xl font-black tracking-wide uppercase">
+            <h2 id="stopBannerTitle" class="text-lg sm:text-xl font-black uppercase tracking-wide">
               ¡STOP! ¡Manos arriba!
             </h2>
-            <p class="text-rose-100 text-xs sm:text-sm font-medium">
-              Todas las casillas quedaron bloqueadas en <span id="stopFinalTime" class="font-bold underline decoration-white/70">00:00</span>. Asigna los puntos (0, 50, 100 o 200) debajo de cada columna.
+            <p id="stopBannerSubtitle" class="text-rose-100 text-xs sm:text-sm font-medium">
+              Todos los campos quedaron congelados al instante. Revisen las respuestas abajo.
             </p>
           </div>
         </div>
-        <button id="bannerNextBtn" class="px-4 py-2 rounded-xl bg-white text-rose-700 hover:bg-rose-50 font-extrabold text-xs sm:text-sm shadow transition cursor-pointer shrink-0">
-          Nueva Ronda
-        </button>
+        <div id="hostReviewActions" class="hidden flex items-center gap-2 shrink-0">
+          <button id="saveRoundBtn" class="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs sm:text-sm shadow transition cursor-pointer">
+            Guardar Ronda y Sumar
+          </button>
+          <button id="nextRoundBtn" class="px-4 py-2 rounded-xl bg-white text-rose-700 hover:bg-rose-50 font-extrabold text-xs sm:text-sm shadow transition cursor-pointer">
+            Siguiente Ronda
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- Barra compacta de Ruleta + Cronómetro + Iniciar + ¡STOP! -->
+    <!-- Controles principales: Ruleta + Temporizador + Iniciar + ¡STOP! -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
 
       <!-- Ruleta de Letra -->
       <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center gap-4">
-        <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-indigo-50 to-teal-50 border-2 border-indigo-200 flex items-center justify-center shrink-0">
-          <div id="letterDisplay" class="text-6xl sm:text-7xl font-black text-indigo-600 leading-none select-none">?</div>
+        <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-slate-900 border-2 border-teal-500/40 flex items-center justify-center shrink-0 shadow-inner">
+          <div id="letterDisplay" class="text-6xl sm:text-7xl font-black text-amber-400 leading-none select-none">?</div>
         </div>
 
-        <div class="flex-1 min-w-0 space-y-2.5">
+        <div class="flex-1 min-w-0 space-y-2">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Letra de la ronda</span>
-            <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer select-none">
-              <input id="excludeUsedToggle" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-indigo-600 cursor-pointer" />
+            <label id="excludeUsedLabel" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer select-none">
+              <input id="excludeUsedToggle" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-teal-600 cursor-pointer" />
               Excluir usadas
             </label>
           </div>
@@ -173,66 +267,57 @@
           </button>
 
           <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
-            <span class="truncate">Usadas: <strong id="usedCount" class="text-slate-800">0</strong>/27</span>
-            <button id="clearUsedBtn" class="text-indigo-600 hover:text-indigo-800 font-bold transition cursor-pointer shrink-0">
-              Reiniciar
-            </button>
+            <span>Usadas: <strong id="usedCount" class="text-slate-800">0</strong>/27</span>
+            <button id="clearUsedBtn" class="hidden text-teal-700 hover:text-teal-900 font-bold cursor-pointer">Reiniciar</button>
           </div>
-          <div id="usedLettersContainer" class="flex flex-wrap gap-1 max-h-10 overflow-y-auto">
+          <div id="usedLettersContainer" class="flex flex-wrap gap-1 max-h-9 overflow-y-auto">
             <span class="text-[11px] text-slate-400 italic">Ninguna aún</span>
           </div>
         </div>
       </div>
 
-      <!-- Cronómetro + Botones Iniciar y STOP -->
-      <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3.5">
+      <!-- Temporizador + Botones Iniciar y ¡STOP! -->
+      <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 flex flex-col gap-1.5">
+          <div class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 flex flex-col gap-1.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <i class="ph-bold ph-timer text-indigo-600 text-xl shrink-0"></i>
+                <i class="ph-bold ph-timer text-slate-900 text-xl"></i>
                 <div>
-                  <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tiempo restante</p>
+                  <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tiempo restante (sincronizado)</p>
                   <p id="timerDisplay" class="text-2xl font-black text-slate-900 tabular-nums leading-tight">03:00</p>
                 </div>
               </div>
-              <select id="timeLimitSelect" title="Límite de tiempo" class="text-[11px] font-bold bg-white border border-slate-300 rounded-lg px-1.5 py-1 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer">
+              <select id="timeLimitSelect" title="Límite de tiempo (Anfitrión)" class="text-xs font-bold bg-white border border-slate-300 rounded-lg px-2 py-1 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer disabled:opacity-50">
                 <option value="60">1 min</option>
                 <option value="120">2 min</option>
                 <option value="180" selected>3 min</option>
                 <option value="300">5 min</option>
               </select>
             </div>
-            <!-- Barra de progreso de cuenta regresiva -->
-            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-              <div id="timerProgressBar" class="h-full bg-emerald-500 transition-all duration-500 rounded-full" style="width: 100%"></div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="timerProgressBar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 100%"></div>
             </div>
           </div>
 
-          <div class="bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 flex items-center gap-3">
-            <i class="ph-bold ph-trophy text-emerald-600 text-2xl shrink-0"></i>
-            <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Ronda</p>
-              <p id="roundPointsDisplay" class="text-2xl font-black text-emerald-600 tabular-nums leading-tight">0</p>
-            </div>
-          </div>
-
-          <div class="hidden sm:flex bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 items-center gap-3">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 flex items-center gap-3">
             <i class="ph-bold ph-check-square text-teal-600 text-2xl shrink-0"></i>
             <div>
-              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Llenas</p>
-              <p class="text-2xl font-black text-slate-900 tabular-nums leading-tight"><span id="filledCount">0</span>/<span id="totalCatCount">8</span></p>
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Mis llenas</p>
+              <p class="text-2xl font-black text-slate-900 tabular-nums leading-tight">
+                <span id="filledCount">0</span>/<span id="totalCatCount">8</span>
+              </p>
             </div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button id="startRoundBtn" class="py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-base shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2.5 transition active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+          <button id="startRoundBtn" class="py-3.5 px-5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-black text-base shadow-md flex items-center justify-center gap-2 transition active:scale-[0.98] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
             <i class="ph-fill ph-play-circle text-2xl"></i>
-            INICIAR RONDA
+            <span id="startBtnLabel">INICIAR RONDA</span>
           </button>
 
-          <button id="stopBtn" disabled class="py-3.5 px-5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-black text-xl tracking-wider uppercase shadow-md flex items-center justify-center gap-2.5 transition active:scale-[0.97] cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed">
+          <button id="stopBtn" disabled class="py-3.5 px-5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-black text-xl tracking-wider uppercase shadow-md flex items-center justify-center gap-2 transition active:scale-[0.97] cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed">
             <i class="ph-fill ph-hand-palm text-2xl"></i>
             ¡STOP!
             <span class="text-[10px] font-semibold opacity-85 hidden md:inline">(ESC)</span>
@@ -241,135 +326,117 @@
       </div>
     </section>
 
-    <!-- TABLERO PRINCIPAL EN UNA SOLA FILA HORIZONTAL -->
-    <section id="boardSection" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-5 py-3.5 border-b border-slate-200 bg-slate-50/80">
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
-            <i class="ph-bold ph-table text-indigo-600"></i>
-            Hoja de Juego (Una sola fila)
+    <!-- TABLERO DE JUEGO EN UNA SOLA FILA HORIZONTAL -->
+    <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-5 py-3 border-b border-slate-200 bg-slate-50">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="ph-bold ph-table text-teal-600"></i>
+            Mi Hoja de Juego (Una sola fila)
           </h2>
-          <span id="boardLetterBadge" class="hidden px-2.5 py-0.5 rounded-lg bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-black">
+          <span id="boardLetterBadge" class="hidden px-2.5 py-0.5 rounded-lg bg-slate-900 text-amber-400 text-xs font-black">
             Letra: A
           </span>
         </div>
-
-        <div class="flex items-center gap-3 text-xs text-slate-500">
-          <span id="instructionText" class="font-medium">
-            <i class="ph-fill ph-lock-key text-amber-500"></i> Campos bloqueados hasta iniciar
-          </span>
-          <button id="clearInputsBtn" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 font-semibold transition cursor-pointer">
-            Limpiar
-          </button>
-        </div>
+        <span id="instructionText" class="text-xs font-semibold text-slate-500">
+          <i class="ph-fill ph-lock-key text-amber-500"></i> Campos bloqueados hasta que el anfitrión inicie
+        </span>
       </div>
 
-      <!-- Contenedor con scroll horizontal suave -->
       <div class="overflow-x-auto stop-scroll">
         <table class="w-full border-collapse text-left min-w-max">
-          <thead id="stopTableHead">
-            <!-- Encabezados de categorías + TOTAL generados por JS -->
-          </thead>
-          <tbody id="stopTableBody">
-            <!-- Fila única de inputs + selectores de puntaje (0, 50, 100, 200) -->
-          </tbody>
+          <thead id="stopTableHead"></thead>
+          <tbody id="stopTableBody"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- Ranking e Historial -->
-    <section id="scoreboardSection" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-
-      <!-- Ranking de la Oficina -->
-      <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-              <i class="ph-fill ph-ranking text-amber-500 text-xl"></i>
-              Ranking de la Oficina
-            </h2>
-            <p class="text-xs text-slate-500">Agrega a tus compañeros y suma los puntos de la fila con un clic.</p>
-          </div>
+    <!-- FASE DE REVISIÓN COMPARATIVA (se muestra en ¡STOP!) -->
+    <section id="reviewSection" class="hidden bg-white border-2 border-slate-900 rounded-2xl shadow-lg overflow-hidden animate-pop-in">
+      <div class="bg-slate-900 text-white px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-black flex items-center gap-2">
+            <i class="ph-fill ph-gavel text-amber-400"></i>
+            Revisión y Puntuación en Vivo
+          </h2>
+          <p class="text-xs text-slate-300">
+            Cálculo sugerido: <strong>100</strong> única válida • <strong>50</strong> repetida • <strong>0</strong> vacía o inválida. El anfitrión puede ajustar cada casilla.
+          </p>
         </div>
+        <span id="hostEditNote" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white/10 text-teal-300">
+          Solo el anfitrión edita puntos
+        </span>
+      </div>
+      <div class="overflow-x-auto stop-scroll">
+        <table class="w-full border-collapse text-left min-w-max">
+          <thead id="reviewTableHead"></thead>
+          <tbody id="reviewTableBody"></tbody>
+        </table>
+      </div>
+    </section>
 
-        <form id="addPlayerForm" class="flex gap-2">
-          <input id="newPlayerName" type="text" maxlength="25" placeholder="Nombre del compañero (ej: Andrea)" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition cursor-pointer shrink-0">
-            Agregar
-          </button>
-        </form>
-
+    <!-- RANKING E HISTORIAL -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <i class="ph-fill ph-ranking text-amber-500 text-xl"></i>
+          Ranking General de la Sala
+        </h2>
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
+          <table class="w-full text-left border-collapse text-sm">
             <thead>
               <tr class="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
                 <th class="py-2 px-3">#</th>
                 <th class="py-2 px-3">Jugador</th>
-                <th class="py-2 px-3 text-right">Puntos Totales</th>
-                <th class="py-2 px-3 text-right">Sumar Ronda</th>
-                <th class="py-2 px-2 text-center"></th>
+                <th class="py-2 px-3 text-right">Puntos Ronda</th>
+                <th class="py-2 px-3 text-right">Total Acumulado</th>
               </tr>
             </thead>
-            <tbody id="playersTableBody" class="divide-y divide-slate-100 text-sm">
-              <!-- Dinámico -->
-            </tbody>
+            <tbody id="rankingTableBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- Historial de Rondas -->
-      <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
-            <i class="ph-bold ph-clock-counter-clockwise text-teal-600 text-xl"></i>
-            Historial de Rondas
-          </h2>
-          <button id="clearHistoryBtn" class="text-xs font-semibold text-slate-400 hover:text-rose-600 transition cursor-pointer">
-            Borrar historial
-          </button>
-        </div>
-
-        <div id="roundHistoryList" class="space-y-2 max-h-[260px] overflow-y-auto pr-1 stop-scroll">
-          <div class="text-center py-8 text-slate-400 text-sm border border-dashed border-slate-300 rounded-xl">
-            Aún no se ha completado ninguna ronda.
+      <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-3">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <i class="ph-bold ph-clock-counter-clockwise text-teal-600 text-xl"></i>
+          Historial de Rondas
+        </h2>
+        <div id="roundHistoryList" class="space-y-2 max-h-[240px] overflow-y-auto pr-1 stop-scroll">
+          <div class="text-center py-6 text-slate-400 text-sm border border-dashed border-slate-300 rounded-xl">
+            Aún no se ha guardado ninguna ronda.
           </div>
         </div>
       </div>
-
     </section>
 
   </div>
 
-  <!-- Modal: Categorías personalizables -->
+  <!-- MODAL: Categorías (Solo Anfitrión) -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
     <div class="bg-white border border-slate-200 rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-pop-in">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-slate-50">
         <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
           <i class="ph-bold ph-sliders-horizontal text-amber-600"></i>
-          Personalizar Categorías
+          Categorías de la Sala
         </h3>
-        <button id="closeSettingsBtn" class="w-8 h-8 rounded-lg hover:bg-slate-200 flex items-center justify-center text-slate-500 transition cursor-pointer">
+        <button id="closeSettingsBtn" class="w-8 h-8 rounded-lg hover:bg-slate-200 flex items-center justify-center text-slate-500 cursor-pointer">
           <i class="ph-bold ph-x text-lg"></i>
         </button>
       </div>
-
       <div class="p-5 space-y-4">
         <form id="addCategoryForm" class="flex gap-2">
-          <input id="newCategoryInput" type="text" maxlength="24" placeholder="Nueva categoría (ej: Serie / Película)" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer shrink-0">
+          <input id="newCategoryInput" type="text" maxlength="24" placeholder="Nueva categoría (ej: Serie / Película)" class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm cursor-pointer shrink-0">
             Agregar
           </button>
         </form>
-
-        <div class="max-h-60 overflow-y-auto space-y-2 pr-1 stop-scroll" id="modalCategoriesList">
-          <!-- Dinámico -->
-        </div>
-
+        <div id="modalCategoriesList" class="max-h-60 overflow-y-auto space-y-2 pr-1 stop-scroll"></div>
         <div class="flex items-center justify-between pt-3 border-t border-slate-200">
-          <button id="resetCategoriesBtn" class="text-xs font-semibold text-slate-500 hover:text-indigo-600 transition cursor-pointer">
+          <button id="resetCategoriesBtn" class="text-xs font-semibold text-slate-500 hover:text-teal-700 cursor-pointer">
             Restaurar 8 por defecto
           </button>
-          <button id="doneSettingsBtn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition cursor-pointer">
+          <button id="doneSettingsBtn" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm cursor-pointer">
             Listo
           </button>
         </div>
@@ -379,14 +446,18 @@
 
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold shadow-xl flex items-center gap-2 animate-pop-in">
-    <i id="toastIcon" class="ph-fill ph-check-circle text-emerald-400 text-lg"></i>
+    <i id="toastIcon" class="ph-fill ph-check-circle text-teal-400 text-lg"></i>
     <span id="toastMessage">Mensaje</span>
   </div>
 
-  <script>
-    /*************************************************************************
-     * ESTADO GLOBAL
-     *************************************************************************/
+  <!-- ===================== LÓGICA + FIREBASE FIRESTORE ===================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     const SPANISH_ALPHABET = [
       'A','B','C','D','E','F','G','H','I','J','K','L','M','N','Ñ',
       'O','P','Q','R','S','T','U','V','W','X','Y','Z'
@@ -403,43 +474,68 @@
       'Marca / Famoso'
     ];
 
-    const state = {
-      phase: 'waiting', // 'waiting' | 'spinning' | 'playing' | 'stopped'
-      round: 1,
-      currentLetter: null,
-      usedLetters: [],
-      categories: [...DEFAULT_CATEGORIES],
-      entries: {},
-      players: [
-        { id: 1, name: 'Ana', total: 0 },
-        { id: 2, name: 'Carlos', total: 0 },
-        { id: 3, name: 'Laura', total: 0 }
-      ],
-      history: [],
-      timeLimitSeconds: 180,
-      remainingSeconds: 180,
+    // Inicialización segura de Firebase usando variables globales del entorno
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'stop-oficina-default';
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : {};
+
+    let app, db, auth;
+    let currentUser = null;
+
+    // Estado local del cliente
+    const client = {
+      roomCode: null,
+      playerName: '',
+      roomData: null,
+      players: [], // { id, name, totalScore, joinedAt, answers: {}, scores: {} }
+      localAnswers: {},
+      soundEnabled: true,
+      unsubRoom: null,
+      unsubPlayers: null,
       timerInterval: null,
-      stoppedByTimeout: false,
-      soundEnabled: true
+      lastPhase: null,
+      lastRound: null,
+      autoScoredThisStop: false
     };
 
+    // Referencias DOM
     const el = {
+      lobbyView: document.getElementById('lobbyView'),
+      gameView: document.getElementById('gameView'),
+      playerNameInput: document.getElementById('playerNameInput'),
+      createRoomBtn: document.getElementById('createRoomBtn'),
+      joinRoomForm: document.getElementById('joinRoomForm'),
+      roomCodeInput: document.getElementById('roomCodeInput'),
+      joinRoomBtn: document.getElementById('joinRoomBtn'),
+      lobbyStatusText: document.getElementById('lobbyStatusText'),
+
+      roomCodeBadge: document.getElementById('roomCodeBadge'),
       statusBadge: document.getElementById('statusBadge'),
       roundNumber: document.getElementById('roundNumber'),
+      myNameLabel: document.getElementById('myNameLabel'),
+      roleBadge: document.getElementById('roleBadge'),
+      copyRoomBtn: document.getElementById('copyRoomBtn'),
       toggleSoundBtn: document.getElementById('toggleSoundBtn'),
       soundIcon: document.getElementById('soundIcon'),
       soundLabel: document.getElementById('soundLabel'),
       openSettingsBtn: document.getElementById('openSettingsBtn'),
       catCountBadge: document.getElementById('catCountBadge'),
-      nextRoundBtn: document.getElementById('nextRoundBtn'),
+      leaveRoomBtn: document.getElementById('leaveRoomBtn'),
+
+      playersCount: document.getElementById('playersCount'),
+      connectedPlayersChips: document.getElementById('connectedPlayersChips'),
 
       stopBanner: document.getElementById('stopBanner'),
       stopBannerTitle: document.getElementById('stopBannerTitle'),
-      stopFinalTime: document.getElementById('stopFinalTime'),
-      bannerNextBtn: document.getElementById('bannerNextBtn'),
+      stopBannerSubtitle: document.getElementById('stopBannerSubtitle'),
+      hostReviewActions: document.getElementById('hostReviewActions'),
+      saveRoundBtn: document.getElementById('saveRoundBtn'),
+      nextRoundBtn: document.getElementById('nextRoundBtn'),
 
-      excludeUsedToggle: document.getElementById('excludeUsedToggle'),
       letterDisplay: document.getElementById('letterDisplay'),
+      excludeUsedToggle: document.getElementById('excludeUsedToggle'),
+      excludeUsedLabel: document.getElementById('excludeUsedLabel'),
       spinBtn: document.getElementById('spinBtn'),
       usedCount: document.getElementById('usedCount'),
       usedLettersContainer: document.getElementById('usedLettersContainer'),
@@ -448,24 +544,24 @@
       timerDisplay: document.getElementById('timerDisplay'),
       timeLimitSelect: document.getElementById('timeLimitSelect'),
       timerProgressBar: document.getElementById('timerProgressBar'),
-      roundPointsDisplay: document.getElementById('roundPointsDisplay'),
       filledCount: document.getElementById('filledCount'),
       totalCatCount: document.getElementById('totalCatCount'),
       startRoundBtn: document.getElementById('startRoundBtn'),
+      startBtnLabel: document.getElementById('startBtnLabel'),
       stopBtn: document.getElementById('stopBtn'),
 
       boardLetterBadge: document.getElementById('boardLetterBadge'),
       instructionText: document.getElementById('instructionText'),
-      clearInputsBtn: document.getElementById('clearInputsBtn'),
       stopTableHead: document.getElementById('stopTableHead'),
       stopTableBody: document.getElementById('stopTableBody'),
 
-      addPlayerForm: document.getElementById('addPlayerForm'),
-      newPlayerName: document.getElementById('newPlayerName'),
-      playersTableBody: document.getElementById('playersTableBody'),
+      reviewSection: document.getElementById('reviewSection'),
+      hostEditNote: document.getElementById('hostEditNote'),
+      reviewTableHead: document.getElementById('reviewTableHead'),
+      reviewTableBody: document.getElementById('reviewTableBody'),
 
+      rankingTableBody: document.getElementById('rankingTableBody'),
       roundHistoryList: document.getElementById('roundHistoryList'),
-      clearHistoryBtn: document.getElementById('clearHistoryBtn'),
 
       settingsModal: document.getElementById('settingsModal'),
       closeSettingsBtn: document.getElementById('closeSettingsBtn'),
@@ -481,19 +577,19 @@
     };
 
     /*************************************************************************
-     * SONIDO (Tone.js)
+     * UTILIDADES (SONIDO, TOAST, CLIPBOARD, NORMALIZACIÓN)
      *************************************************************************/
     let synth = null;
     function playSound(type) {
-      if (!state.soundEnabled || typeof Tone === 'undefined') return;
+      if (!client.soundEnabled || typeof Tone === 'undefined') return;
       try {
         if (Tone.context.state !== 'running') Tone.start();
         if (!synth) synth = new Tone.PolySynth(Tone.Synth).toDestination();
         if (type === 'tick') synth.triggerAttackRelease('C5', '32n', undefined, 0.08);
         else if (type === 'win') synth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n', undefined, 0.2);
         else if (type === 'start') {
-          synth.triggerAttackRelease('A4', '16n', undefined, 0.2);
-          setTimeout(() => synth.triggerAttackRelease('E5', '8n', undefined, 0.22), 100);
+          synth.triggerAttackRelease('A4', '16n', undefined, 0.22);
+          setTimeout(() => synth.triggerAttackRelease('E5', '8n', undefined, 0.25), 110);
         } else if (type === 'stop') {
           synth.triggerAttackRelease(['C4', 'G3'], '4n', undefined, 0.35);
           setTimeout(() => synth.triggerAttackRelease(['A3', 'E3'], '4n', undefined, 0.35), 140);
@@ -501,493 +597,854 @@
       } catch (e) {}
     }
 
-    /*************************************************************************
-     * UTILIDADES
-     *************************************************************************/
-    let toastTimeout = null;
-    function showToast(message, isError = false) {
-      el.toastMessage.textContent = message;
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      el.toastMessage.textContent = msg;
       el.toastIcon.className = isError
         ? 'ph-fill ph-warning-circle text-rose-400 text-lg'
-    function updateTimerUI() {
-      el.timerDisplay.textContent = formatTime(state.remainingSeconds);
-      const pct = state.timeLimitSeconds > 0
-        ? Math.max(0, Math.min(100, (state.remainingSeconds / state.timeLimitSeconds) * 100))
-        : 0;
-      el.timerProgressBar.style.width = `${pct}%`;
+        : 'ph-fill ph-check-circle text-teal-400 text-lg';
+      el.toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.add('hidden'), 2800);
+    }
 
-      if (state.remainingSeconds <= 15 && state.phase === 'playing') {
-        el.timerProgressBar.className = 'h-full bg-rose-600 transition-all duration-500 rounded-full animate-pulse';
-        el.timerDisplay.classList.add('animate-timer-urgent');
-      } else if (state.remainingSeconds <= 60 && state.phase === 'playing') {
-        el.timerProgressBar.className = 'h-full bg-amber-500 transition-all duration-500 rounded-full';
-        el.timerDisplay.classList.remove('animate-timer-urgent');
-      } else {
-        el.timerProgressBar.className = 'h-full bg-emerald-500 transition-all duration-500 rounded-full';
-        el.timerDisplay.classList.remove('animate-timer-urgent');
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('¡Código y enlace copiados!');
+      } catch {
+        showToast(`Código: ${client.roomCode}`);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function formatTime(totalSec) {
+      const s = Math.max(0, Math.floor(totalSec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function normalizeWord(str) {
+      return (str || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function startsWithLetter(word, letter) {
+      if (!word || !letter) return false;
+      const w = word.trim().toUpperCase();
+      const l = letter.trim().toUpperCase();
+      if (l === 'Ñ') return w.startsWith('Ñ');
+      return normalizeWord(w).startsWith(normalizeWord(l));
+    }
+
+    function isHost() {
+      return currentUser && client.roomData && client.roomData.hostId === currentUser.uid;
+    }
+
+    function generateRoomCode() {
+      const num = Math.floor(100 + Math.random() * 900);
+      return `OFI-${num}`;
+    }
+
+    function roomDocRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'stop_rooms', code);
+    }
+
+    function playersColRef(code) {
+      return collection(db, 'artifacts', appId, 'public', 'data', `stop_players_${code}`);
+    }
+
+    function playerDocRef(code, uid) {
+      return doc(db, 'artifacts', appId, 'public', 'data', `stop_players_${code}`, uid);
+    }
+
+    /*************************************************************************
+     * AUTENTICACIÓN INICIAL (RULE 3)
+     *************************************************************************/
+    async function initAuth() {
+      try {
+        app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        el.lobbyStatusText.textContent = 'Listo para jugar en tiempo real.';
+        el.lobbyStatusText.className = 'text-center text-xs text-emerald-600 font-semibold';
+
+        // Autocompletar código si viene en la URL (?sala=OFI-123)
+        const params = new URLSearchParams(window.location.search);
+        const sala = params.get('sala');
+        if (sala) el.roomCodeInput.value = sala.toUpperCase();
+      } catch (err) {
+        console.error('Error auth:', err);
+        el.lobbyStatusText.textContent = 'Error al conectar con el servidor. Recarga la página.';
+        el.lobbyStatusText.className = 'text-center text-xs text-rose-600 font-semibold';
       }
     }
 
-    function updateStatusUI() {
-      el.roundNumber.textContent = state.round;
-      el.catCountBadge.textContent = state.categories.length;
-      el.totalCatCount.textContent = state.categories.length;
+    /*************************************************************************
+     * CREAR / UNIRSE / SALIR DE SALA
+     *************************************************************************/
+    async function createRoom() {
+      if (!currentUser) return showToast('Esperando conexión...', true);
+      const name = el.playerNameInput.value.trim();
+      if (!name) return showToast('Escribe tu nombre primero.', true);
 
-      if (state.phase === 'waiting') {
-        el.statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300';
-        el.statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> Esperando letra';
-        el.instructionText.innerHTML = '<i class="ph-fill ph-lock-key text-amber-500"></i> Campos bloqueados hasta iniciar';
-      } else if (state.phase === 'spinning') {
-        el.statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-indigo-100 text-indigo-800 border border-indigo-300';
-        el.statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></span> Sorteando...';
-        el.instructionText.innerHTML = 'Girando la ruleta de letras...';
-      } else if (state.phase === 'playing') {
-        el.statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300';
-        el.statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> ¡EN JUEGO!';
-        el.instructionText.innerHTML = `<i class="ph-fill ph-lightning text-emerald-600"></i> ¡Escribe con la <strong>${state.currentLetter}</strong>! Navega libremente con <strong>Tab</strong>, <strong>Enter</strong> o <strong>Flechas</strong>`;
-      } else if (state.phase === 'stopped') {
-        el.statusBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-100 text-rose-800 border border-rose-300';
-        el.statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-600"></span> ¡STOP!';
-        el.instructionText.innerHTML = '<i class="ph-fill ph-hand-palm text-rose-600"></i> Bloqueado • Asigna puntos en cada columna';
+      const code = generateRoomCode();
+      client.playerName = name;
+      client.roomCode = code;
+      client.localAnswers = {};
+
+      try {
+        await setDoc(roomDocRef(code), {
+          hostId: currentUser.uid,
+          hostName: name,
+          phase: 'waiting', // waiting | playing | stopped
+          round: 1,
+          currentLetter: null,
+          usedLetters: [],
+          categories: [...DEFAULT_CATEGORIES],
+          timeLimitSeconds: 180,
+          roundEndsAt: null,
+          stoppedBy: null,
+          stoppedByTimeout: false,
+          roundSaved: false,
+          history: [],
+          updatedAt: Date.now()
+        });
+
+        await setDoc(playerDocRef(code, currentUser.uid), {
+          id: currentUser.uid,
+          name,
+          totalScore: 0,
+          joinedAt: Date.now(),
+          answers: {},
+          scores: {}
+        });
+
+        enterRoom(code);
+      } catch (e) {
+        console.error(e);
+        showToast('No se pudo crear la sala.', true);
+      }
+    }
+
+    async function joinRoom(e) {
+      e.preventDefault();
+      if (!currentUser) return showToast('Esperando conexión...', true);
+      const name = el.playerNameInput.value.trim();
+      const code = el.roomCodeInput.value.trim().toUpperCase();
+      if (!name) return showToast('Escribe tu nombre primero.', true);
+      if (!code) return showToast('Ingresa el código de la sala.', true);
+
+      try {
+        const snap = await getDoc(roomDocRef(code));
+        if (!snap.exists()) return showToast(`No existe la sala "${code}".`, true);
+
+        client.playerName = name;
+        client.roomCode = code;
+        client.localAnswers = {};
+
+        const pSnap = await getDoc(playerDocRef(code, currentUser.uid));
+        const existingTotal = pSnap.exists() ? (pSnap.data().totalScore || 0) : 0;
+
+        await setDoc(playerDocRef(code, currentUser.uid), {
+          id: currentUser.uid,
+          name,
+          totalScore: existingTotal,
+          joinedAt: Date.now(),
+          answers: pSnap.exists() ? (pSnap.data().answers || {}) : {},
+          scores: pSnap.exists() ? (pSnap.data().scores || {}) : {}
+        });
+
+        enterRoom(code);
+      } catch (err) {
+        console.error(err);
+        showToast('No se pudo unir a la sala.', true);
+      }
+    }
+
+    function enterRoom(code) {
+      el.lobbyView.classList.add('hidden');
+      el.gameView.classList.remove('hidden');
+      el.roomCodeBadge.textContent = code;
+      el.myNameLabel.textContent = client.playerName;
+
+      if (client.unsubRoom) client.unsubRoom();
+      if (client.unsubPlayers) client.unsubPlayers();
+
+      client.unsubRoom = onSnapshot(roomDocRef(code), (snap) => {
+        if (!snap.exists()) {
+          showToast('La sala fue cerrada.', true);
+          leaveRoom();
+          return;
+        }
+        client.roomData = snap.data();
+        onRoomUpdate();
+      }, (err) => console.error('Room snapshot error:', err));
+
+      client.unsubPlayers = onSnapshot(playersColRef(code), (qs) => {
+        const list = [];
+        qs.forEach(d => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+        client.players = list;
+        onPlayersUpdate();
+      }, (err) => console.error('Players snapshot error:', err));
+    }
+
+    function leaveRoom() {
+      if (client.unsubRoom) client.unsubRoom();
+      if (client.unsubPlayers) client.unsubPlayers();
+      clearInterval(client.timerInterval);
+      client.roomCode = null;
+      client.roomData = null;
+      client.players = [];
+      client.lastPhase = null;
+      client.lastRound = null;
+      el.gameView.classList.add('hidden');
+      el.lobbyView.classList.remove('hidden');
+    }
+
+    /*************************************************************************
+     * SINCRONIZACIÓN EN VIVO
+     *************************************************************************/
+    function onRoomUpdate() {
+      const r = client.roomData;
+      if (!r) return;
+
+      const phaseChanged = client.lastPhase !== r.phase;
+      const roundChanged = client.lastRound !== r.round;
+
+      if (roundChanged) {
+        client.localAnswers = {};
+        client.autoScoredThisStop = false;
       }
 
-      el.spinBtn.disabled = state.phase === 'spinning' || state.phase === 'playing';
-      el.startRoundBtn.disabled = state.phase !== 'waiting' || !state.currentLetter;
-      el.stopBtn.disabled = state.phase !== 'playing';
-      el.timeLimitSelect.disabled = state.phase === 'playing';
-      el.stopBtn.classList.toggle('btn-stop-active', state.phase === 'playing');
+      if (phaseChanged) {
+        if (r.phase === 'playing') {
+          playSound('start');
+          showToast(`¡Ronda ${r.round} iniciada con la letra ${r.currentLetter}!`);
+        } else if (r.phase === 'stopped') {
+          playSound('stop');
+          // Subir mis últimas respuestas inmediatamente al congelarse
+          syncMyAnswersNow();
+        }
+      }
 
-      if (state.currentLetter) {
+      client.lastPhase = r.phase;
+      client.lastRound = r.round;
+
+      updateHeaderAndControls();
+      renderSingleRowBoard();
+      syncTimerLoop();
+
+      if (r.phase === 'stopped') {
+        el.reviewSection.classList.remove('hidden');
+        if (isHost() && !client.autoScoredThisStop && !r.roundSaved) {
+          client.autoScoredThisStop = true;
+          setTimeout(() => autoCalculateSuggestedScores(), 500);
+        }
+        renderReviewTable();
+      } else {
+        el.reviewSection.classList.add('hidden');
+      }
+
+      renderRanking();
+      renderHistory();
+    }
+
+    function onPlayersUpdate() {
+      renderConnectedPlayers();
+      renderRanking();
+      if (client.roomData?.phase === 'stopped') {
+        renderReviewTable();
+      }
+    }
+
+    /*************************************************************************
+     * TEMPORIZADOR SINCRONIZADO
+     *************************************************************************/
+    function syncTimerLoop() {
+      clearInterval(client.timerInterval);
+      const r = client.roomData;
+      if (!r) return;
+
+      const updateVisual = () => {
+        const limit = r.timeLimitSeconds || 180;
+        let rem = limit;
+
+        if (r.phase === 'playing' && r.roundEndsAt) {
+          rem = Math.max(0, Math.ceil((r.roundEndsAt - Date.now()) / 1000));
+        } else if (r.phase === 'stopped') {
+          rem = 0;
+        }
+
+        el.timerDisplay.textContent = formatTime(rem);
+        const pct = limit > 0 ? Math.max(0, Math.min(100, (rem / limit) * 100)) : 0;
+        el.timerProgressBar.style.width = `${pct}%`;
+
+        if (rem <= 15 && r.phase === 'playing') {
+          el.timerProgressBar.className = 'h-full bg-rose-600 transition-all duration-300 rounded-full animate-pulse';
+          el.timerDisplay.classList.add('animate-timer-urgent');
+        } else if (rem <= 60 && r.phase === 'playing') {
+          el.timerProgressBar.className = 'h-full bg-amber-500 transition-all duration-300 rounded-full';
+          el.timerDisplay.classList.remove('animate-timer-urgent');
+        } else {
+          el.timerProgressBar.className = 'h-full bg-emerald-500 transition-all duration-300 rounded-full';
+          el.timerDisplay.classList.remove('animate-timer-urgent');
+        }
+
+        if (r.phase === 'playing' && rem <= 0 && isHost()) {
+          triggerStop(true);
+        }
+      };
+
+      updateVisual();
+      if (r.phase === 'playing') {
+        client.timerInterval = setInterval(updateVisual, 300);
+      }
+    }
+
+    /*************************************************************************
+     * RENDERIZADO DE UI
+     *************************************************************************/
+    function updateHeaderAndControls() {
+      const r = client.roomData;
+      const host = isHost();
+      const cats = r.categories || DEFAULT_CATEGORIES;
+
+      el.roundNumber.textContent = r.round;
+      el.catCountBadge.textContent = cats.length;
+      el.totalCatCount.textContent = cats.length;
+      el.roleBadge.textContent = host ? 'Anfitrión' : 'Jugador';
+      el.roleBadge.className = host
+        ? 'ml-1 inline-flex items-center px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold uppercase'
+        : 'ml-1 inline-flex items-center px-1.5 py-0.2 rounded bg-teal-50 text-teal-700 border border-teal-200 text-[10px] font-extrabold uppercase';
+
+      // Visibilidad solo para anfitrión
+      el.openSettingsBtn.classList.toggle('hidden', !host);
+      el.clearUsedBtn.classList.toggle('hidden', !host);
+      el.excludeUsedLabel.classList.toggle('hidden', !host);
+      el.hostReviewActions.classList.toggle('hidden', !(host && r.phase === 'stopped'));
+      el.saveRoundBtn.classList.toggle('hidden', Boolean(r.roundSaved));
+      el.hostEditNote.textContent = host ? 'Puedes ajustar cada puntaje en vivo' : 'Solo el anfitrión edita puntos';
+
+      // Estado badge
+      if (r.phase === 'waiting') {
+        el.statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-300';
+        el.statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> ESPERANDO';
+        el.instructionText.innerHTML = '<i class="ph-fill ph-lock-key text-amber-500"></i> Esperando a que el anfitrión inicie la ronda';
+      } else if (r.phase === 'playing') {
+        el.statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-300';
+        el.statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> EN JUEGO';
+        el.instructionText.innerHTML = `<i class="ph-fill ph-lightning text-emerald-600"></i> ¡Escribe con la <strong>${r.currentLetter}</strong>! Salta libremente con Tab, Enter o Flechas`;
+      } else if (r.phase === 'stopped') {
+        el.statusBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-rose-100 text-rose-800 border border-rose-300';
+        el.statusBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-600"></span> ¡STOP!';
+        el.instructionText.innerHTML = '<i class="ph-fill ph-hand-palm text-rose-600"></i> Campos congelados • Revisando respuestas';
+      }
+
+      // Letra
+      el.letterDisplay.textContent = r.currentLetter || '?';
+      if (r.currentLetter) {
         el.boardLetterBadge.classList.remove('hidden');
-        el.boardLetterBadge.textContent = `Letra: ${state.currentLetter}`;
+        el.boardLetterBadge.textContent = `Letra: ${r.currentLetter}`;
       } else {
         el.boardLetterBadge.classList.add('hidden');
       }
 
-      if (state.phase === 'stopped') {
+      // Letras usadas
+      const used = r.usedLetters || [];
+      el.usedCount.textContent = used.length;
+      el.usedLettersContainer.innerHTML = used.length === 0
+        ? '<span class="text-[11px] text-slate-400 italic">Ninguna aún</span>'
+        : used.map(l => `<span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-100 border border-slate-200 text-[11px] font-black text-slate-800">${l}</span>`).join('');
+
+      // Botones
+      el.timeLimitSelect.value = String(r.timeLimitSeconds || 180);
+      el.timeLimitSelect.disabled = !host || r.phase === 'playing';
+      el.spinBtn.disabled = !host || r.phase === 'playing';
+      el.startRoundBtn.disabled = !host || r.phase !== 'waiting' || !r.currentLetter;
+      el.startBtnLabel.textContent = host ? 'INICIAR RONDA' : 'ESPERANDO AL ANFITRIÓN';
+      el.stopBtn.disabled = r.phase !== 'playing';
+      el.stopBtn.classList.toggle('btn-stop-active', r.phase === 'playing');
+
+      // Banner ¡STOP!
+      if (r.phase === 'stopped') {
         el.stopBanner.classList.remove('hidden');
-        el.stopBannerTitle.textContent = state.stoppedByTimeout
+        el.stopBannerTitle.textContent = r.stoppedByTimeout
           ? '¡TIEMPO AGOTADO — STOP!'
-          : '¡STOP! ¡Manos arriba!';
-        const elapsed = Math.max(0, state.timeLimitSeconds - state.remainingSeconds);
-        el.stopFinalTime.textContent = formatTime(elapsed);
+          : `¡STOP! Presionado por ${r.stoppedBy || 'un jugador'}`;
+        el.stopBannerSubtitle.textContent = r.roundSaved
+          ? '¡Ronda guardada en el Ranking! El anfitrión puede iniciar la Siguiente Ronda.'
+          : 'Todas las casillas quedaron congeladas en tiempo real. Revisen las respuestas abajo.';
       } else {
         el.stopBanner.classList.add('hidden');
       }
-
-      updateTimerUI();
-      const filled = state.categories.filter(cat => (state.entries[cat]?.text || '').trim().length > 0).length;
-      el.filledCount.textContent = filled;
-      const totalPts = getRoundTotal();
-      el.roundPointsDisplay.textContent = totalPts;
-      const cellTotal = document.getElementById('tableRoundTotal');
-      if (cellTotal) cellTotal.textContent = totalPts;
     }
 
-    function renderUsedLetters() {
-      el.usedCount.textContent = state.usedLetters.length;
-      if (state.usedLetters.length === 0) {
-        el.usedLettersContainer.innerHTML = '<span class="text-[11px] text-slate-400 italic">Ninguna aún</span>';
-        return;
-      }
-      el.usedLettersContainer.innerHTML = state.usedLetters.map(l => `
-        <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-indigo-50 border border-indigo-200 text-[11px] font-black text-indigo-700">${l}</span>
-      `).join('');
+    function renderConnectedPlayers() {
+      const r = client.roomData;
+      el.playersCount.textContent = client.players.length;
+      el.connectedPlayersChips.innerHTML = client.players.map(p => {
+        const isH = r && p.id === r.hostId;
+        const isMe = currentUser && p.id === currentUser.uid;
+        return `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
+            isH ? 'bg-amber-50 text-amber-900 border-amber-300' : 'bg-slate-50 text-slate-700 border-slate-200'
+          }">
+            ${isH ? '<i class="ph-fill ph-crown text-amber-500"></i>' : '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>'}
+            ${p.name}${isMe ? ' (tú)' : ''}
+            <span class="ml-1 text-[10px] font-black text-teal-700">${p.totalScore || 0}</span>
+          </span>
+        `;
+      }).join('');
     }
 
-    /**
-     * Renderiza la tabla en UNA SOLA FILA HORIZONTAL:
-     * Encabezado: [Cat 1] [Cat 2] ... [Cat N] [TOTAL]
-     * Fila única: [Input + botones pts] ...   [Suma Total]
-     */
+    // Tablero en UNA SOLA FILA HORIZONTAL con navegación 100% libre
     function renderSingleRowBoard() {
-      ensureEntries();
-      const inputsDisabled = state.phase !== 'playing';
-      const totalPts = getRoundTotal();
+      const r = client.roomData;
+      if (!r) return;
+      const cats = r.categories || DEFAULT_CATEGORIES;
+      const disabled = r.phase !== 'playing';
 
-      // Encabezados
+      // Sumar puntaje de esta ronda del jugador actual
+      const me = client.players.find(p => p.id === currentUser?.uid);
+      const myRoundTotal = cats.reduce((acc, c) => acc + (me?.scores?.[c] || 0), 0);
+
       el.stopTableHead.innerHTML = `
         <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
-          ${state.categories.map((cat, idx) => `
+          ${cats.map((c, i) => `
             <th class="px-3 py-3 border-r border-slate-700 font-extrabold whitespace-nowrap min-w-[165px]">
-              <span class="text-teal-400 mr-1">${idx + 1}.</span>${cat}
+              <span class="text-teal-400 mr-1">${i + 1}.</span>${c}
             </th>
           `).join('')}
-          <th class="px-4 py-3 font-black text-center bg-indigo-700 whitespace-nowrap min-w-[100px] sticky right-0 z-10 shadow-[-4px_0_8px_rgba(0,0,0,0.08)]">
+          <th class="px-4 py-3 font-black text-center bg-teal-700 whitespace-nowrap min-w-[95px] sticky right-0 z-10 shadow-[-4px_0_8px_rgba(0,0,0,0.12)]">
             TOTAL
           </th>
         </tr>
       `;
 
-      // Fila única de inputs y puntuación rápida
+      // Si ya está renderizado en fase 'playing', evitar reemplazar el DOM para no perder el foco
+      const existingInputs = document.querySelectorAll('.cat-input');
+      if (r.phase === 'playing' && existingInputs.length === cats.length) {
+        existingInputs.forEach(inp => inp.disabled = false);
+        const totalCell = document.getElementById('myRowTotalCell');
+        if (totalCell) totalCell.textContent = myRoundTotal;
+        return;
+      }
+
       el.stopTableBody.innerHTML = `
-        <tr class="bg-white align-top">
-          ${state.categories.map((cat, idx) => {
-            const entry = state.entries[cat];
-            const score = entry.score || 0;
-            const textVal = (entry.text || '').replace(/"/g, '&quot;');
-
-            const scoreButtons = [0, 50, 100, 200].map(val => {
-              const active = score === val && (val > 0 || state.phase === 'stopped');
-              const styles = {
-                0: active ? 'bg-slate-700 text-white border-slate-700' : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100',
-                50: active ? 'bg-amber-500 text-slate-950 border-amber-500 font-black' : 'bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100',
-                100: active ? 'bg-emerald-600 text-white border-emerald-600 font-black' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100',
-                200: active ? 'bg-indigo-600 text-white border-indigo-600 font-black' : 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
-              };
-              return `
-                <button
-                  type="button"
-                  data-cat="${cat}"
-                  data-score="${val}"
-                  class="score-btn px-1.5 py-1 rounded-md border text-[11px] font-bold transition cursor-pointer ${styles[val]}"
-                >${val}</button>
-              `;
-            }).join('');
-
+        <tr class="bg-white">
+          ${cats.map((c, i) => {
+            const val = (client.localAnswers[c] || '').replace(/"/g, '&quot;');
             return `
-              <td class="p-2.5 border-r border-slate-200 bg-white align-top">
-                <div class="flex flex-col gap-2">
-                  <div class="relative">
-                    <input
-                      type="text"
-                      data-cat-index="${idx}"
-                      data-cat-input="${cat}"
-                      value="${textVal}"
-                      ${inputsDisabled ? 'disabled' : ''}
-                      placeholder="${inputsDisabled ? 'Bloqueado' : (state.currentLetter || '') + '...'}"
-                      class="cat-input w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white focus:border-indigo-500 transition"
-                    />
-                  </div>
-                  <div class="flex items-center justify-between gap-1">
-                    ${scoreButtons}
-                  </div>
-                </div>
-      // Eventos de escritura + navegación 100% libre entre columnas (sin restricciones)
-      const allInputs = Array.from(document.querySelectorAll('.cat-input'));
-      allInputs.forEach((input, idx) => {
-        input.addEventListener('input', (e) => {
-          const cat = e.target.getAttribute('data-cat-input');
-          state.entries[cat].text = e.target.value;
-          const filled = state.categories.filter(c => (state.entries[c]?.text || '').trim().length > 0).length;
-          el.filledCount.textContent = filled;
+              <td class="p-2.5 border-r border-slate-200 align-middle">
+                <input
+                  type="text"
+                  data-cat-idx="${i}"
+                  data-cat-name="${c}"
+                  value="${val}"
+                  ${disabled ? 'disabled' : ''}
+                  placeholder="${disabled ? 'Bloqueado' : (r.currentLetter || '') + '...'}"
+                  class="cat-input w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2.5 text-sm font-bold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white focus:border-teal-500 transition"
+                />
+              </td>
+            `;
+          }).join('')}
+          <td id="myRowTotalCell" class="px-4 py-2.5 font-black text-xl text-center text-teal-700 bg-teal-50 border-l border-teal-200 sticky right-0 z-10 tabular-nums">
+            ${myRoundTotal}
+          </td>
+        </tr>
+      `;
+
+      const inputs = Array.from(document.querySelectorAll('.cat-input'));
+      inputs.forEach((inp, idx) => {
+        inp.addEventListener('input', (e) => {
+          const cat = e.target.getAttribute('data-cat-name');
+          client.localAnswers[cat] = e.target.value;
+          updateFilledCount();
         });
 
-        input.addEventListener('keydown', (e) => {
+        // Navegación 100% libre entre casillas (sin requerir llenar la anterior)
+        inp.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
-            const nextInput = allInputs[idx + 1] || allInputs[0];
-            if (nextInput) {
-              nextInput.focus();
-              nextInput.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            const next = inputs[idx + 1] || inputs[0];
+            if (next) {
+              next.focus();
+              next.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
             }
-          } else if (e.key === 'ArrowRight' && input.selectionEnd === input.value.length) {
-            const nextInput = allInputs[idx + 1];
-            if (nextInput) {
+          } else if (e.key === 'ArrowRight' && inp.selectionEnd === inp.value.length) {
+            const next = inputs[idx + 1];
+            if (next) {
               e.preventDefault();
-              nextInput.focus();
-              nextInput.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+              next.focus();
+              next.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
             }
-          } else if (e.key === 'ArrowLeft' && input.selectionStart === 0) {
-            const prevInput = allInputs[idx - 1];
-            if (prevInput) {
+          } else if (e.key === 'ArrowLeft' && inp.selectionStart === 0) {
+            const prev = inputs[idx - 1];
+            if (prev) {
               e.preventDefault();
-              prevInput.focus();
-              prevInput.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+              prev.focus();
+              prev.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
             }
           }
         });
       });
 
-      // Eventos de puntuación rápida (0, 50, 100, 200)
-      document.querySelectorAll('.score-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const cat = btn.getAttribute('data-cat');
-          const val = Number(btn.getAttribute('data-score'));
-          state.entries[cat].score = val;
-          playSound('score');
-          renderSingleRowBoard();
-          renderPlayers();
-          updateStatusUI();
-        });
-      });
+      updateFilledCount();
     }
 
-    function renderPlayers() {
-      const sorted = [...state.players].sort((a, b) => b.total - a.total);
-      if (sorted.length === 0) {
-        el.playersTableBody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-slate-400 text-sm">Agrega jugadores para el ranking.</td></tr>';
-        return;
-      }
-      const roundTotal = getRoundTotal();
-      el.playersTableBody.innerHTML = sorted.map((player, index) => {
-        const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : index + 1;
+    function updateFilledCount() {
+      const cats = client.roomData?.categories || DEFAULT_CATEGORIES;
+      const filled = cats.filter(c => (client.localAnswers[c] || '').trim().length > 0).length;
+      el.filledCount.textContent = filled;
+    }
+
+    function renderReviewTable() {
+      const r = client.roomData;
+      if (!r) return;
+      const cats = r.categories || DEFAULT_CATEGORIES;
+      const host = isHost();
+
+      el.reviewTableHead.innerHTML = `
+        <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider border-b border-slate-200">
+          <th class="px-4 py-3 font-extrabold sticky left-0 bg-slate-100 z-10 min-w-[140px]">Jugador</th>
+          ${cats.map(c => `<th class="px-3 py-3 font-extrabold min-w-[160px] border-l border-slate-200">${c}</th>`).join('')}
+          <th class="px-4 py-3 font-black text-center bg-teal-50 text-teal-800 border-l border-teal-200 sticky right-0 z-10 min-w-[95px]">RONDA</th>
+        </tr>
+      `;
+
+      el.reviewTableBody.innerHTML = client.players.map(p => {
+        const roundSum = cats.reduce((acc, c) => acc + (p.scores?.[c] || 0), 0);
         return `
-          <tr class="hover:bg-slate-50 transition">
-            <td class="py-2.5 px-3 font-bold text-slate-500">${medal}</td>
-            <td class="py-2.5 px-3 font-bold text-slate-900">${player.name}</td>
-            <td class="py-2.5 px-3 text-right font-black text-emerald-600 tabular-nums">${player.total} pts</td>
-            <td class="py-2.5 px-3 text-right">
-              <button data-add-player="${player.id}" class="add-score-player-btn px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-bold transition cursor-pointer">
-                +${roundTotal}
-              </button>
+          <tr class="border-b border-slate-200 hover:bg-slate-50">
+            <td class="px-4 py-3 font-black text-slate-900 sticky left-0 bg-white z-10 border-r border-slate-200">
+              ${p.name}
             </td>
-            <td class="py-2.5 px-2 text-center">
-              <button data-del-player="${player.id}" class="del-player-btn text-slate-400 hover:text-rose-600 transition cursor-pointer" title="Quitar">
-                <i class="ph-bold ph-trash"></i>
-              </button>
+            ${cats.map(c => {
+              const word = p.answers?.[c] || '';
+              const sc = p.scores?.[c] ?? 0;
+              const btns = [0, 50, 100, 200].map(val => {
+                const active = sc === val;
+                const cls = active
+                  ? (val === 0 ? 'bg-slate-700 text-white' : val === 50 ? 'bg-amber-500 text-slate-950' : val === 100 ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white')
+                  : 'bg-white text-slate-500 hover:bg-slate-100 border border-slate-200';
+                return `<button type="button" ${!host ? 'disabled' : ''} data-pid="${p.id}" data-cat="${c}" data-val="${val}" class="rev-score-btn px-1.5 py-0.5 rounded text-[10px] font-bold transition ${host ? 'cursor-pointer' : 'cursor-default opacity-85'} ${cls}">${val}</button>`;
+              }).join('');
+              return `
+                <td class="px-3 py-2.5 border-l border-slate-200 align-top">
+                  <div class="text-sm font-bold ${word ? 'text-slate-900' : 'text-slate-300 italic'} mb-1.5">
+                    ${word || '(vacío)'}
+                  </div>
+                  <div class="flex items-center gap-1">${btns}</div>
+                </td>
+              `;
+            }).join('')}
+            <td class="px-4 py-3 font-black text-lg text-center text-teal-700 bg-teal-50/70 border-l border-teal-200 sticky right-0 z-10 tabular-nums">
+              ${roundSum}
             </td>
           </tr>
         `;
       }).join('');
 
-      document.querySelectorAll('.add-score-player-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = Number(btn.getAttribute('data-add-player'));
-          const pts = getRoundTotal();
-          if (pts === 0) return showToast('Asigna puntos en la fila primero.', true);
-          const p = state.players.find(x => x.id === id);
-          if (p) {
-            p.total += pts;
-            playSound('win');
-            renderPlayers();
-            showToast(`+${pts} pts sumados a ${p.name}`);
-          }
+      if (host) {
+        document.querySelectorAll('.rev-score-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const pid = btn.getAttribute('data-pid');
+            const cat = btn.getAttribute('data-cat');
+            const val = Number(btn.getAttribute('data-val'));
+            const p = client.players.find(x => x.id === pid);
+            if (!p) return;
+            const newScores = { ...(p.scores || {}), [cat]: val };
+            playSound('score');
+            await updateDoc(playerDocRef(client.roomCode, pid), { scores: newScores });
+          });
         });
-      });
+      }
+    }
 
-      document.querySelectorAll('.del-player-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const id = Number(btn.getAttribute('data-del-player'));
-          state.players = state.players.filter(p => p.id !== id);
-          renderPlayers();
-        });
-      });
+    function renderRanking() {
+      const r = client.roomData;
+      const cats = r?.categories || DEFAULT_CATEGORIES;
+      const sorted = [...client.players].sort((a, b) => (b.totalScore || 0) - (a.totalScore || 0));
+
+      el.rankingTableBody.innerHTML = sorted.map((p, i) => {
+        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i + 1;
+        const roundPts = cats.reduce((acc, c) => acc + (p.scores?.[c] || 0), 0);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-bold text-slate-500">${medal}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${p.name}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-amber-600 tabular-nums">+${roundPts}</td>
+            <td class="py-2.5 px-3 text-right font-black text-teal-700 tabular-nums">${p.totalScore || 0} pts</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function renderHistory() {
-      if (state.history.length === 0) {
-        el.roundHistoryList.innerHTML = '<div class="text-center py-8 text-slate-400 text-sm border border-dashed border-slate-300 rounded-xl">Aún no se ha completado ninguna ronda.</div>';
+      const history = client.roomData?.history || [];
+      if (history.length === 0) {
+        el.roundHistoryList.innerHTML = '<div class="text-center py-6 text-slate-400 text-sm border border-dashed border-slate-300 rounded-xl">Aún no se ha guardado ninguna ronda.</div>';
         return;
       }
-      el.roundHistoryList.innerHTML = [...state.history].reverse().map(item => `
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-3">
+      el.roundHistoryList.innerHTML = [...history].reverse().map(h => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between gap-2">
           <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-lg bg-indigo-100 border border-indigo-200 flex items-center justify-center text-indigo-700 font-black text-base">${item.letter}</div>
+            <div class="w-9 h-9 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center font-black">${h.letter}</div>
             <div>
-              <p class="text-sm font-bold text-slate-900">Ronda ${item.round}</p>
-              <p class="text-xs text-slate-500">Tiempo: ${item.time} • ${item.filled}/${item.totalCats} llenas</p>
+              <p class="text-sm font-bold text-slate-900">Ronda ${h.round}</p>
+              <p class="text-xs text-slate-500">Ganador: ${h.winner || '-'}</p>
             </div>
           </div>
-          <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold border border-emerald-200">${item.points} pts</span>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">${h.topScore} pts</span>
         </div>
       `).join('');
     }
 
     function renderModalCategories() {
-      el.modalCategoriesList.innerHTML = state.categories.map((cat, idx) => `
+      const cats = client.roomData?.categories || DEFAULT_CATEGORIES;
+      el.modalCategoriesList.innerHTML = cats.map((cat, idx) => `
         <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-          <input type="text" data-edit-cat-idx="${idx}" value="${cat.replace(/"/g, '&quot;')}" class="edit-cat-input flex-1 bg-transparent text-sm font-semibold text-slate-900 focus:outline-none focus:bg-white focus:px-2 focus:rounded border border-transparent focus:border-indigo-400" />
-          <button data-remove-cat="${cat}" class="remove-cat-btn text-slate-400 hover:text-rose-600 transition cursor-pointer shrink-0" title="Eliminar">
+          <span class="text-sm font-bold text-slate-800">${idx + 1}. ${cat}</span>
+          <button data-remove-cat="${cat}" class="remove-cat-btn text-slate-400 hover:text-rose-600 cursor-pointer">
             <i class="ph-bold ph-trash text-base"></i>
           </button>
         </div>
       `).join('');
 
-      document.querySelectorAll('.edit-cat-input').forEach(inp => {
-        inp.addEventListener('change', (e) => {
-          const i = Number(e.target.getAttribute('data-edit-cat-idx'));
-          const oldName = state.categories[i];
-          const newName = e.target.value.trim();
-          if (!newName || (newName !== oldName && state.categories.includes(newName))) {
-            e.target.value = oldName;
-            return;
-          }
-          state.categories[i] = newName;
-          state.entries[newName] = state.entries[oldName] || { text: '', score: 0 };
-          if (newName !== oldName) delete state.entries[oldName];
-          renderSingleRowBoard();
-          updateStatusUI();
-        });
-      });
-
       document.querySelectorAll('.remove-cat-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          if (state.categories.length <= 2) return showToast('Mínimo 2 categorías.', true);
-          const cat = btn.getAttribute('data-remove-cat');
-          state.categories = state.categories.filter(c => c !== cat);
-          delete state.entries[cat];
+        btn.addEventListener('click', async () => {
+          if (cats.length <= 2) return showToast('Mínimo 2 categorías.', true);
+          const target = btn.getAttribute('data-remove-cat');
+          await updateDoc(roomDocRef(client.roomCode), {
+            categories: cats.filter(c => c !== target)
+          });
           renderModalCategories();
-          renderSingleRowBoard();
-          updateStatusUI();
         });
       });
     }
 
     /*************************************************************************
-     * ACCIONES DE JUEGO
+     * ACCIONES DE JUEGO SINCRONIZADAS
      *************************************************************************/
-    function spinLetter() {
-      if (state.phase === 'spinning' || state.phase === 'playing') return;
+    async function syncMyAnswersNow() {
+      if (!client.roomCode || !currentUser) return;
+      try {
+        await updateDoc(playerDocRef(client.roomCode, currentUser.uid), {
+          answers: { ...client.localAnswers }
+        });
+      } catch (e) {}
+    }
+
+    async function spinLetterHost() {
+      if (!isHost() || client.roomData.phase === 'playing') return;
+      const used = client.roomData.usedLetters || [];
       const pool = el.excludeUsedToggle.checked
-        ? SPANISH_ALPHABET.filter(l => !state.usedLetters.includes(l))
+        ? SPANISH_ALPHABET.filter(l => !used.includes(l))
         : SPANISH_ALPHABET;
-      if (pool.length === 0) return showToast('¡Ya salieron las 27 letras! Pulsa Reiniciar.', true);
+      if (pool.length === 0) return showToast('¡Ya salieron todas las letras! Pulsa Reiniciar.', true);
 
-      state.phase = 'spinning';
-      el.letterDisplay.classList.remove('animate-letter-win');
-      updateStatusUI();
-
+      el.spinBtn.disabled = true;
       let ticks = 0;
       const chosen = pool[Math.floor(Math.random() * pool.length)];
-      const interval = setInterval(() => {
+      const anim = setInterval(async () => {
         el.letterDisplay.textContent = SPANISH_ALPHABET[Math.floor(Math.random() * SPANISH_ALPHABET.length)];
         playSound('tick');
-        if (++ticks >= 16) {
-          clearInterval(interval);
-          state.currentLetter = chosen;
-          if (!state.usedLetters.includes(chosen)) state.usedLetters.push(chosen);
-          state.phase = 'waiting';
-          el.letterDisplay.textContent = chosen;
+        if (++ticks >= 14) {
+          clearInterval(anim);
+          const nextUsed = used.includes(chosen) ? used : [...used, chosen];
+          await updateDoc(roomDocRef(client.roomCode), {
+            currentLetter: chosen,
+            usedLetters: nextUsed,
+            updatedAt: Date.now()
+          });
           el.letterDisplay.classList.add('animate-letter-win');
           playSound('win');
-          renderUsedLetters();
-          renderSingleRowBoard();
-          updateStatusUI();
+          setTimeout(() => el.letterDisplay.classList.remove('animate-letter-win'), 500);
         }
-      }, 70);
+      }, 65);
     }
 
-    function startRound() {
-      if (!state.currentLetter) return showToast('Primero genera una letra al azar.', true);
-      state.phase = 'playing';
-      state.stoppedByTimeout = false;
-      state.timeLimitSeconds = Number(el.timeLimitSelect.value) || 180;
-      state.remainingSeconds = state.timeLimitSeconds;
-      updateTimerUI();
-      playSound('start');
+    async function startRoundHost() {
+      if (!isHost() || !client.roomData.currentLetter) return;
+      const limit = Number(el.timeLimitSelect.value) || 180;
+      const endsAt = Date.now() + limit * 1000;
 
-      clearInterval(state.timerInterval);
-      state.timerInterval = setInterval(() => {
-        state.remainingSeconds--;
-        updateTimerUI();
-        if (state.remainingSeconds <= 5 && state.remainingSeconds > 0) {
-          playSound('tick');
-        }
-        if (state.remainingSeconds <= 0) {
-          state.remainingSeconds = 0;
-          triggerStop(true);
-        }
-      }, 1000);
-
-      renderSingleRowBoard();
-      updateStatusUI();
-      const firstInput = document.querySelector('.cat-input');
-      if (firstInput) firstInput.focus();
-    }
-
-    function triggerStop(isTimeout = false) {
-      if (state.phase !== 'playing') return;
-      clearInterval(state.timerInterval);
-      state.phase = 'stopped';
-      state.stoppedByTimeout = Boolean(isTimeout);
-      playSound('stop');
-      renderSingleRowBoard();
-      updateStatusUI();
-    }
-
-    function nextRound() {
-      if (state.phase === 'stopped' && state.currentLetter) {
-        const filled = state.categories.filter(c => (state.entries[c]?.text || '').trim().length > 0).length;
-        const elapsed = Math.max(0, state.timeLimitSeconds - state.remainingSeconds);
-        state.history.push({
-          round: state.round,
-          letter: state.currentLetter,
-          time: formatTime(elapsed),
-          points: getRoundTotal(),
-          filled,
-          totalCats: state.categories.length
+      // Limpiar respuestas y puntajes de la ronda para todos
+      for (const p of client.players) {
+        await updateDoc(playerDocRef(client.roomCode, p.id), {
+          answers: {},
+          scores: {}
         });
-        state.round++;
-        renderHistory();
       }
-      clearInterval(state.timerInterval);
-      state.phase = 'waiting';
-      state.stoppedByTimeout = false;
-      state.currentLetter = null;
-      state.timeLimitSeconds = Number(el.timeLimitSelect.value) || 180;
-      state.remainingSeconds = state.timeLimitSeconds;
-      el.letterDisplay.textContent = '?';
-      state.entries = {};
-      ensureEntries();
-      renderSingleRowBoard();
-      renderPlayers();
-      updateStatusUI();
-      showToast('Ronda lista. ¡Genera la siguiente letra!');
+
+      await updateDoc(roomDocRef(client.roomCode), {
+        phase: 'playing',
+        timeLimitSeconds: limit,
+        roundEndsAt: endsAt,
+        stoppedBy: null,
+        stoppedByTimeout: false,
+        roundSaved: false,
+        updatedAt: Date.now()
+      });
+    }
+
+    async function triggerStop(byTimeout = false) {
+      if (!client.roomData || client.roomData.phase !== 'playing') return;
+      await syncMyAnswersNow();
+      await updateDoc(roomDocRef(client.roomCode), {
+        phase: 'stopped',
+        stoppedBy: byTimeout ? 'Tiempo agotado' : client.playerName,
+        stoppedByTimeout: Boolean(byTimeout),
+        updatedAt: Date.now()
+      });
+    }
+
+    async function autoCalculateSuggestedScores() {
+      const r = client.roomData;
+      const cats = r.categories || DEFAULT_CATEGORIES;
+      const letter = r.currentLetter;
+
+      for (const p of client.players) {
+        const scores = {};
+        for (const c of cats) {
+          const raw = p.answers?.[c] || '';
+          const norm = normalizeWord(raw);
+          if (!raw.trim() || !startsWithLetter(raw, letter)) {
+            scores[c] = 0;
+            continue;
+          }
+          const dupCount = client.players.filter(o => normalizeWord(o.answers?.[c] || '') === norm).length;
+          scores[c] = dupCount > 1 ? 50 : 100;
+        }
+        await updateDoc(playerDocRef(client.roomCode, p.id), { scores });
+      }
+    }
+
+    async function saveRoundHost() {
+      if (!isHost() || client.roomData.roundSaved) return;
+      const cats = client.roomData.categories || DEFAULT_CATEGORIES;
+
+      let winner = '-';
+      let topScore = -1;
+
+      for (const p of client.players) {
+        const rPts = cats.reduce((acc, c) => acc + (p.scores?.[c] || 0), 0);
+        if (rPts > topScore) {
+          topScore = rPts;
+          winner = p.name;
+        }
+        await updateDoc(playerDocRef(client.roomCode, p.id), {
+          totalScore: (p.totalScore || 0) + rPts
+        });
+      }
+
+      const newHist = [
+        ...(client.roomData.history || []),
+        {
+          round: client.roomData.round,
+          letter: client.roomData.currentLetter,
+          winner,
+          topScore: Math.max(0, topScore)
+        }
+      ];
+
+      await updateDoc(roomDocRef(client.roomCode), {
+        roundSaved: true,
+        history: newHist,
+        updatedAt: Date.now()
+      });
+      playSound('win');
+      showToast('¡Ronda guardada en el Ranking General!');
+    }
+
+    async function nextRoundHost() {
+      if (!isHost()) return;
+      for (const p of client.players) {
+        await updateDoc(playerDocRef(client.roomCode, p.id), {
+          answers: {},
+          scores: {}
+        });
+      }
+      await updateDoc(roomDocRef(client.roomCode), {
+        phase: 'waiting',
+        round: (client.roomData.round || 1) + 1,
+        currentLetter: null,
+        roundEndsAt: null,
+        stoppedBy: null,
+        stoppedByTimeout: false,
+        roundSaved: false,
+        updatedAt: Date.now()
+      });
     }
 
     /*************************************************************************
-     * EVENTOS
+     * EVENTOS DOM
      *************************************************************************/
-    el.spinBtn.addEventListener('click', spinLetter);
-    el.startRoundBtn.addEventListener('click', startRound);
-    el.stopBtn.addEventListener('click', () => triggerStop(false));
-    el.nextRoundBtn.addEventListener('click', nextRound);
-    el.bannerNextBtn.addEventListener('click', nextRound);
+    el.createRoomBtn.addEventListener('click', createRoom);
+    el.joinRoomForm.addEventListener('submit', joinRoom);
+    el.leaveRoomBtn.addEventListener('click', leaveRoom);
 
-    el.timeLimitSelect.addEventListener('change', () => {
-      if (state.phase !== 'playing') {
-        state.timeLimitSeconds = Number(el.timeLimitSelect.value) || 180;
-        state.remainingSeconds = state.timeLimitSeconds;
-        updateTimerUI();
-      }
-    });
-
-    // Atajo de teclado: ESC para ¡STOP! en cualquier momento
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && state.phase === 'playing') {
-        triggerStop(false);
-      } else if (e.key === ' ' && state.phase === 'playing' && document.activeElement.tagName !== 'INPUT') {
-        e.preventDefault();
-        triggerStop(false);
-      }
-    });
-
-    el.clearUsedBtn.addEventListener('click', () => {
-      state.usedLetters = [];
-      renderUsedLetters();
-      showToast('Letras usadas reiniciadas.');
-    });
-
-    el.clearInputsBtn.addEventListener('click', () => {
-      state.categories.forEach(c => state.entries[c] = { text: '', score: 0 });
-      renderSingleRowBoard();
-      renderPlayers();
-      updateStatusUI();
+    el.copyRoomBtn.addEventListener('click', () => {
+      const url = `${window.location.origin}${window.location.pathname}?sala=${client.roomCode}`;
+      copyText(`¡Únete a mi sala de STOP Oficina! Código: ${client.roomCode} — Link: ${url}`);
     });
 
     el.toggleSoundBtn.addEventListener('click', () => {
-      state.soundEnabled = !state.soundEnabled;
-      el.soundLabel.textContent = state.soundEnabled ? 'Sonido: ON' : 'Sonido: OFF';
-      el.soundIcon.className = state.soundEnabled
-        ? 'ph-fill ph-speaker-high text-indigo-600 text-lg'
-        : 'ph-fill ph-speaker-slash text-slate-400 text-lg';
+      client.soundEnabled = !client.soundEnabled;
+      el.soundLabel.textContent = client.soundEnabled ? 'ON' : 'OFF';
+      el.soundIcon.className = client.soundEnabled
+        ? 'ph-fill ph-speaker-high text-slate-700 text-base'
+        : 'ph-fill ph-speaker-slash text-slate-400 text-base';
     });
 
-    el.addPlayerForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const name = el.newPlayerName.value.trim();
-      if (!name) return;
-      state.players.push({ id: Date.now(), name, total: 0 });
-      el.newPlayerName.value = '';
-      renderPlayers();
+    el.spinBtn.addEventListener('click', spinLetterHost);
+    el.startRoundBtn.addEventListener('click', startRoundHost);
+    el.stopBtn.addEventListener('click', () => triggerStop(false));
+    el.saveRoundBtn.addEventListener('click', saveRoundHost);
+    el.nextRoundBtn.addEventListener('click', nextRoundHost);
+
+    el.timeLimitSelect.addEventListener('change', async () => {
+      if (!isHost()) return;
+      await updateDoc(roomDocRef(client.roomCode), {
+        timeLimitSeconds: Number(el.timeLimitSelect.value) || 180
+      });
     });
 
-    el.clearHistoryBtn.addEventListener('click', () => {
-      state.history = [];
-      renderHistory();
+    el.clearUsedBtn.addEventListener('click', async () => {
+      if (!isHost()) return;
+      await updateDoc(roomDocRef(client.roomCode), { usedLetters: [] });
+      showToast('Letras usadas reiniciadas.');
     });
 
+    // Atajo ESC para disparar ¡STOP! en tiempo real para TODOS
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && client.roomData?.phase === 'playing') {
+        triggerStop(false);
+      }
+    });
+
+    // Modal de Categorías (Anfitrión)
     el.openSettingsBtn.addEventListener('click', () => {
       renderModalCategories();
       el.settingsModal.classList.remove('hidden');
@@ -996,33 +1453,25 @@
     el.closeSettingsBtn.addEventListener('click', closeModal);
     el.doneSettingsBtn.addEventListener('click', closeModal);
 
-    el.addCategoryForm.addEventListener('submit', (e) => {
+    el.addCategoryForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!isHost()) return;
       const val = el.newCategoryInput.value.trim();
-      if (!val || state.categories.includes(val)) return;
-      state.categories.push(val);
-      ensureEntries();
+      const cats = client.roomData.categories || DEFAULT_CATEGORIES;
+      if (!val || cats.includes(val)) return;
       el.newCategoryInput.value = '';
+      await updateDoc(roomDocRef(client.roomCode), { categories: [...cats, val] });
       renderModalCategories();
-      renderSingleRowBoard();
-      updateStatusUI();
     });
 
-    el.resetCategoriesBtn.addEventListener('click', () => {
-      state.categories = [...DEFAULT_CATEGORIES];
-      ensureEntries();
+    el.resetCategoriesBtn.addEventListener('click', async () => {
+      if (!isHost()) return;
+      await updateDoc(roomDocRef(client.roomCode), { categories: [...DEFAULT_CATEGORIES] });
       renderModalCategories();
-      renderSingleRowBoard();
-      updateStatusUI();
     });
 
-    // Inicializar
-    ensureEntries();
-    renderUsedLetters();
-    renderSingleRowBoard();
-    renderPlayers();
-    renderHistory();
-    updateStatusUI();
+    // Arrancar autenticación
+    initAuth();
   </script>
 </body>
 </html>
